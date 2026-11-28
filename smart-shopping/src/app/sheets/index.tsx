@@ -34,7 +34,7 @@ function sheetMeta(app: ShoppingApp): { title: string; description?: string } {
     };
     case "password": return { title: app.cloud.hasPassword ? t("Сменить пароль") : t("Задать пароль"), description: t("На других устройствах нужно будет войти заново.") };
     case "delete-account": return { title: t("Удалить аккаунт"), description: t("Аккаунт и его данные на сервере удалятся. Списки на этом устройстве останутся.") };
-    case "family": return { title: t("Семья"), description: t("В семье все списки общие: каждый видит и меняет их вместе с остальными.") };
+    case "family": return { title: t("Семья"), description: t("В семье списки общие: каждый видит и меняет их. Личные списки видите только вы.") };
     case "family-join": return { title: t("Приглашение в семью") };
     case "language": return { title: t("Язык приложения") };
     default: return { title: "" };

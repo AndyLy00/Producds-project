@@ -338,6 +338,9 @@ test("photos are uploaded by their owner, read by id, and limited in size and ty
   assert.equal((await api.photoUpload(photoRequest("short", { token }))).status, 400);
   assert.equal((await api.photoUpload(photoRequest(id, { token, type: "text/html" }))).status, 415);
   assert.equal((await api.photoUpload(photoRequest(id, { token, body: new Uint8Array(900_000) }))).status, 413);
+  // A page dressed up as an image, and an image of another type than declared, are refused.
+  assert.equal((await api.photoUpload(photoRequest(id, { token, body: new TextEncoder().encode("<html><script>alert(1)</script>") }))).status, 415);
+  assert.equal((await api.photoUpload(photoRequest(id, { token, type: "image/png" }))).status, 415);
   assert.equal((await api.photoUpload(photoRequest(id, { token }))).status, 201);
   assert.equal((await api.photoUpload(photoRequest(id, { token }))).status, 200, "a retry is fine");
   assert.equal((await api.photoUpload(photoRequest(id, { token: other }))).status, 409, "someone else's id is refused");
@@ -345,6 +348,7 @@ test("photos are uploaded by their owner, read by id, and limited in size and ty
   const read = await api.photoGet(photoRequest(id, { body: null }));
   assert.equal(read.status, 200);
   assert.equal(read.headers.get("content-type"), "image/jpeg");
+  assert.equal(read.headers.get("x-content-type-options"), "nosniff");
   assert.deepEqual(new Uint8Array(await read.arrayBuffer()), photoBytes);
   assert.equal((await api.photoGet(photoRequest("b".repeat(32), { body: null }))).status, 404);
 });

@@ -13,6 +13,13 @@ import { forgetPushToken, savedPushToken } from "./push";
 const SESSION_KEY = "smart-shopping.account.v2";
 const VERIFIER_KEY = "smart-shopping.google-verifier";
 const PUSH_DELAY = 700;
+// Signed out: other people's lists (shared with the user, or the family's) leave the phone with
+// the account, so whoever uses it next does not see them. The user's own lists stay; the others
+// come back on signing in again.
+function withoutOthersLists(data: ShoppingData): ShoppingData {
+  return { ...data, lists: data.lists.filter((list) => !data.sharing[list.id] || data.sharing[list.id].owner), sharing: {} };
+}
+
 // The last step of the Android app's Google sign-in (account.finishAppGoogleLogin).
 let appLoginQueue: Promise<boolean> = Promise.resolve(false);
 const POLL_INTERVAL = 5000;
@@ -151,6 +158,7 @@ export function useCloudSync(
         if (error instanceof ApiError && error.status === 401 && sessionRef.current?.token === current.token) {
           updateSession(null);
           setStatus("idle");
+          setData(withoutOthersLists);
           notify(t("Сессия истекла. Войдите в аккаунт заново."));
         } else if (error instanceof ApiError && error.status === 0) {
           setStatus("error");
@@ -225,7 +233,7 @@ export function useCloudSync(
     forgetPushToken();
     updateSession(null);
     setStatus("idle");
-    setData((previous) => ({ ...previous, sharing: {} }));
+    setData(withoutOthersLists);
   }, [setData, updateSession]);
 
   const account = {

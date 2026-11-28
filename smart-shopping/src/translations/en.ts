@@ -119,7 +119,7 @@ const en: Record<string, string> = {
   "СЕМЬЯ": "FAMILY",
   "Семья · {length} чел.": "Family · {length} people",
   "Семья": "Family",
-  "Пригласите близких — все списки станут общими": "Invite your family — all lists become shared",
+  "Пригласите близких и ведите списки вместе": "Invite your family and keep lists together",
   "МАГАЗИНЫ": "STORES",
   "Добавить магазин": "Add a store",
   "Порядок отделов, в котором вы их обходите": "The order in which you walk through the aisles",
@@ -216,7 +216,7 @@ const en: Record<string, string> = {
   "Введите код из письма, отправленного на {email}, и новый пароль.": "Enter the code from the email sent to {email} and a new password.",
   "На других устройствах нужно будет войти заново.": "You'll need to sign in again on other devices.",
   "Аккаунт и его данные на сервере удалятся. Списки на этом устройстве останутся.": "The account and its data on the server will be deleted. Lists on this device stay.",
-  "В семье все списки общие: каждый видит и меняет их вместе с остальными.": "In a family all lists are shared: everyone sees and changes them together.",
+  "В семье списки общие: каждый видит и меняет их. Личные списки видите только вы.": "In a family, lists are shared: everyone sees and changes them. Only you see your personal lists.",
   "Приглашение в семью": "Family invitation",
 
   // Product and list sheets

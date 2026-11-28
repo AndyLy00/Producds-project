@@ -12,6 +12,15 @@ const MAX_BYTES = 800_000;
 const MAX_PHOTOS = 300;
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
 
+// The type an image really is, from its first bytes; null for anything else. The type the app
+// declares is not trusted: a file served from the site as "an image" must be one.
+export function imageType(data) {
+  if (data.length >= 3 && data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff) return "image/jpeg";
+  if (data.length >= 8 && data.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "image/png";
+  if (data.length >= 12 && data.toString("latin1", 0, 4) === "RIFF" && data.toString("latin1", 8, 12) === "WEBP") return "image/webp";
+  return null;
+}
+
 function photoId(request) {
   const id = new URL(request.url).searchParams.get("id");
   if (!validPhotoId(id)) throw new HttpError(400, "Некорректный запрос.");
@@ -24,7 +33,14 @@ export const GET = route(async (request) => {
   const photo = await (await database()).collection("photos").findOne({ _id: photoId(request) });
   if (!photo) throw new HttpError(404, "Фото не найдено.");
   return new Response(photo.data.buffer, {
-    headers: { "Content-Type": photo.type, "Cache-Control": "public, max-age=31536000, immutable", "Access-Control-Allow-Origin": "*" },
+    headers: {
+      "Content-Type": photo.type,
+      "Cache-Control": "public, max-age=31536000, immutable",
+      "Access-Control-Allow-Origin": "*",
+      // Never read as anything but the image it is, and never run as a page.
+      "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": "default-src 'none'; sandbox",
+    },
   });
 });
 
@@ -36,6 +52,7 @@ export const POST = route(async (request) => {
   const data = Buffer.from(await request.arrayBuffer());
   if (data.length === 0) throw new HttpError(400, "Некорректный запрос.");
   if (data.length > MAX_BYTES) throw new HttpError(413, "Фото слишком большое.");
+  if (imageType(data) !== type) throw new HttpError(415, "Можно загрузить только фото.");
 
   const photos = (await database()).collection("photos");
   const existing = await photos.findOne({ _id: id }, { projection: { owner: 1 } });

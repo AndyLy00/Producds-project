@@ -10,6 +10,7 @@ import { HttpError, authenticate, database, json, preflight, readJson, route } f
 import { cleanList, cleanProfile, emptyProfile } from "./_clean.js";
 import { removeUnusedPhotos } from "./_photos.js";
 import { familyNews, sendFamilyNews } from "./_news.js";
+import { trustStamps } from "./_stamps.js";
 import { accessFilter, canOpen, familyMembers, sharingOf } from "./_family.js";
 import { mergeList, mergeProfile, pruneList, pruneProfile } from "../shared/merge.js";
 
@@ -70,16 +71,18 @@ export const POST = route(async (request) => {
   const stored = await lists.find({ _id: { $in: [...known] } }, { projection: { members: 1, "data.personal": 1 } }).toArray();
   const revoked = stored.filter((list) => !canOpen(list, user._id, family)).map((list) => list._id);
 
-  // What the lists said before this sync, to notice news for the family (api/_news.js).
-  const before = new Map((await lists.find({ _id: { $in: incoming.map((list) => list.id) } }, { projection: { "data.shopper": 1, "data.completedAt": 1 } }).toArray()).map((list) => [list._id, list.data]));
+  // What the lists said before this sync: for family news (api/_news.js) and for keeping "who
+  // did it" honest (api/_stamps.js).
+  const before = new Map((await lists.find({ _id: { $in: incoming.map((list) => list.id) } }, { projection: { data: 1 } }).toArray()).map((list) => [list._id, list.data]));
   const news = [];
   for (const list of incoming) {
     if (revoked.includes(list.id)) continue;
-    const saved = await saveMerged(lists, { _id: list.id, ...access }, list, mergeStoredList, {
+    const honest = trustStamps(list, before.get(list.id), user.email);
+    const saved = await saveMerged(lists, { _id: list.id, ...access }, honest, mergeStoredList, {
       _id: list.id,
       ownerId: user._id,
       members: [user._id],
-      data: pruneList(list),
+      data: pruneList(honest),
     });
     if (saved) news.push(...familyNews(before.get(list.id), saved, user.email));
   }

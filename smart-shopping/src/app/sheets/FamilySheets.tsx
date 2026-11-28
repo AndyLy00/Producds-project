@@ -3,7 +3,7 @@ import { CheckIcon, CopyIcon, Cross2Icon, EnvelopeClosedIcon, ExitIcon, HomeIcon
 import { useState } from "react";
 import { KeyboardInput } from "../../mobile";
 import { shareText } from "../../device";
-import { alive } from "../../model";
+import { alive, isDemoList } from "../../model";
 import { Field, FormError, SheetClose, type SheetProps } from "../ui";
 import { t } from "../../i18n";
 
@@ -96,7 +96,7 @@ export function FamilySheet({ app }: SheetProps<"family">) {
 export function FamilyJoinSheet({ app, sheet }: SheetProps<"family-join">) {
   const { preview } = app.familyState;
   // The user's own lists (not those others shared with them): kept personal unless they choose.
-  const own = alive(app.data.lists).filter((list) => { const sharing = app.data.sharing[list.id]; return !sharing || sharing.owner; }).length;
+  const own = alive(app.data.lists).filter((list) => { const sharing = app.data.sharing[list.id]; return (!sharing || sharing.owner) && !isDemoList(list); }).length;
   const [keepPersonal, setKeepPersonal] = useState(true);
   const choice = (value: boolean, title: string, detail: string) => (
     <button type="button" role="radio" aria-checked={keepPersonal === value} className={`setting-row action-row join-choice ${keepPersonal === value ? "action-current" : ""}`} onClick={() => setKeepPersonal(value)}>

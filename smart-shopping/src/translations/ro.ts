@@ -119,7 +119,7 @@ const ro: Record<string, string> = {
   "СЕМЬЯ": "FAMILIE",
   "Семья · {length} чел.": "Familie · {length} persoane",
   "Семья": "Familie",
-  "Пригласите близких — все списки станут общими": "Invitați-vă familia — toate listele devin comune",
+  "Пригласите близких и ведите списки вместе": "Invitați-vă familia și țineți listele împreună",
   "МАГАЗИНЫ": "MAGAZINE",
   "Добавить магазин": "Adăugați un magazin",
   "Порядок отделов, в котором вы их обходите": "Ordinea raioanelor în care le parcurgeți",
@@ -216,7 +216,7 @@ const ro: Record<string, string> = {
   "Введите код из письма, отправленного на {email}, и новый пароль.": "Introduceți codul din e-mailul trimis la {email} și o parolă nouă.",
   "На других устройствах нужно будет войти заново.": "Pe celelalte dispozitive va trebui să vă autentificați din nou.",
   "Аккаунт и его данные на сервере удалятся. Списки на этом устройстве останутся.": "Contul și datele lui de pe server vor fi șterse. Listele de pe acest dispozitiv rămân.",
-  "В семье все списки общие: каждый видит и меняет их вместе с остальными.": "Într-o familie toate listele sunt comune: fiecare le vede și le modifică împreună cu ceilalți.",
+  "В семье списки общие: каждый видит и меняет их. Личные списки видите только вы.": "În familie listele sunt comune: toți le văd și le modifică. Listele personale le vedeți doar dvs.",
   "Приглашение в семью": "Invitație în familie",
 
   // Product and list sheets

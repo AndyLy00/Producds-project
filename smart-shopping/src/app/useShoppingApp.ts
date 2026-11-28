@@ -21,6 +21,7 @@ import {
   stampNewItems,
   guessCategory,
   guessMinutes,
+  isDemoList,
   listAsText,
   newList,
   parseProducts,
@@ -893,7 +894,8 @@ export function useShoppingApp() {
         lists: previous.lists.map((list) => {
           const sharing = previous.sharing[list.id];
           const own = !sharing || sharing.owner;
-          return own && !list.deleted && !list.personal ? { ...list, personal: true, updatedAt: now } : list;
+          // The untouched demo lists are not the user's: they never go to the account.
+          return own && !list.deleted && !list.personal && !isDemoList(list) ? { ...list, personal: true, updatedAt: now } : list;
         }),
       }));
     }

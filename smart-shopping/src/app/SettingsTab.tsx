@@ -34,7 +34,7 @@ export function SettingsTab({ app }: { app: ShoppingApp }) {
     </section>
 
     <section className="settings-group"><p className="settings-label">{t("СЕМЬЯ")}</p>
-      <button className="setting-row" onClick={app.openFamily}><span className="setting-icon"><HomeIcon /></span><span><b>{cloud.family && cloud.family.members.length > 1 ? t("Семья · {length} чел.", { length: cloud.family.members.length }) : t("Семья")}</b><small>{cloud.family && cloud.family.members.length > 1 ? cloud.family.members.filter((member) => !member.you).map((member) => member.email).join(", ") : t("Пригласите близких — все списки станут общими")}</small></span><ChevronRightIcon /></button>
+      <button className="setting-row" onClick={app.openFamily}><span className="setting-icon"><HomeIcon /></span><span><b>{cloud.family && cloud.family.members.length > 1 ? t("Семья · {length} чел.", { length: cloud.family.members.length }) : t("Семья")}</b><small>{cloud.family && cloud.family.members.length > 1 ? cloud.family.members.filter((member) => !member.you).map((member) => member.email).join(", ") : t("Пригласите близких и ведите списки вместе")}</small></span><ChevronRightIcon /></button>
     </section>
 
     <section className="settings-group"><p className="settings-label">{t("МАГАЗИНЫ")}</p>

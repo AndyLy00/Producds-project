@@ -2,7 +2,7 @@
 import { TrashIcon } from "@radix-ui/react-icons";
 import { KeyboardInput } from "../../mobile";
 import { isNativeApp } from "../../device";
-import { Field, FormError, SheetClose, type SheetProps } from "../ui";
+import { Field, FormError, keepFocus, SheetClose, type SheetProps } from "../ui";
 import { t } from "../../i18n";
 
 export function AccountSheet({ app, sheet }: SheetProps<"account">) {
@@ -28,7 +28,8 @@ export function AccountSheet({ app, sheet }: SheetProps<"account">) {
       {step === "register" && passwordInput(t("Пароль"), "new-password")}
       {step === "reset" && passwordInput(t("Новый пароль"), "new-password")}
       <FormError app={app} />
-      <div className="sheet-actions">
+      {/* The keyboard closing must not move the button away from under the tap (ui.tsx, keepFocus). */}
+      <div className="sheet-actions" onPointerDown={keepFocus}>
         <button className="primary-button" disabled={busy || !canSubmit}>{busy ? t("Подождите…") : submitLabel}</button>
         {step === "login" && <button type="button" className="text-action account-switch" onClick={() => app.openAccount("register")}>{t("Создать новый аккаунт")}</button>}
         {step === "register" && <button type="button" className="text-action account-switch" onClick={() => app.openAccount("login")}>{t("У меня уже есть аккаунт")}</button>}
@@ -57,7 +58,7 @@ export function PasswordSheet({ app }: SheetProps<"password">) {
       {cloud.hasPassword && <Field label={t("Текущий пароль")}><KeyboardInput type="password" autoComplete="current-password" value={credentials.current} onChange={(event) => setCredential("current", event.target.value)} onBlur={() => keyboard.hide()} /></Field>}
       <Field label={t("Новый пароль")}><KeyboardInput type="password" autoComplete="new-password" placeholder={t("Не короче 8 символов")} value={credentials.password} onChange={(event) => setCredential("password", event.target.value)} onBlur={() => keyboard.hide()} /></Field>
       <FormError app={app} />
-      <button className="primary-button" disabled={busy || credentials.password.length < 8 || (cloud.hasPassword && !credentials.current)}>{busy ? t("Подождите…") : t("Сохранить пароль")}</button>
+      <button className="primary-button" onPointerDown={keepFocus} disabled={busy || credentials.password.length < 8 || (cloud.hasPassword && !credentials.current)}>{busy ? t("Подождите…") : t("Сохранить пароль")}</button>
     </form>
   );
 }
@@ -70,7 +71,7 @@ export function DeleteAccountSheet({ app }: SheetProps<"delete-account">) {
       <p className="sheet-text">{t("Совместные списки останутся у других участников. Отменить удаление нельзя.")}</p>
       {cloud.hasPassword && <Field label={t("Пароль для подтверждения")}><KeyboardInput type="password" autoComplete="current-password" value={credentials.password} onChange={(event) => setCredential("password", event.target.value)} onBlur={() => keyboard.hide()} /></Field>}
       <FormError app={app} />
-      <button className="danger-button" disabled={busy || (cloud.hasPassword && !credentials.password)}><TrashIcon /> {busy ? t("Подождите…") : t("Удалить аккаунт навсегда")}</button>
+      <button className="danger-button" onPointerDown={keepFocus} disabled={busy || (cloud.hasPassword && !credentials.password)}><TrashIcon /> {busy ? t("Подождите…") : t("Удалить аккаунт навсегда")}</button>
     </form>
   );
 }
