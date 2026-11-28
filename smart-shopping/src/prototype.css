@@ -627,3 +627,48 @@
   .bottom-nav { padding-right: max(6px, calc((100% - 600px) / 2)); padding-left: max(6px, calc((100% - 600px) / 2)); }
   .toast { right: max(16px, calc((100% - 520px) / 2)); left: max(16px, calc((100% - 520px) / 2)); }
 }
+
+/* Short screens: the cover screen of a Galaxy Z Flip (Flex Window, about 360 x 374 px) and phones
+   held sideways. The fixed bars shrink and the headings give their room to the list, so most of
+   the screen is products. Media query on height: the app fills the window there. */
+@media (max-height: 480px) {
+  .shopping-app .screen-content { padding-top: calc(var(--safe-top, 0px) + 10px); padding-bottom: calc(var(--mobile-safe-area-height) + 104px); }
+  .shopping-app .brand-header,
+  .shopping-app .home-screen .brand-header { height: 34px; margin-bottom: 10px; }
+  .brand-mark { width: 30px; height: 30px; }
+  .welcome-block,
+  .compact-welcome { margin: 0 0 12px; }
+  .welcome-block::after,
+  .list-heading-row::after { display: none; }
+  .welcome-block h1 { max-width: none; font-size: 21px; letter-spacing: -0.6px; }
+  .welcome-subtitle,
+  .welcome-block .eyebrow,
+  .home-tip { display: none; }
+  .section-title-row { margin-bottom: 8px; }
+  .shopping-lists { gap: 8px; }
+  .list-card,
+  .list-card-main { min-height: 92px; }
+  .list-heading-row { margin: 4px 0 10px; }
+  .list-heading-copy .eyebrow { display: none; }
+  .list-heading-copy h1 { font-size: 19px; }
+  .progress-block { margin-bottom: 10px; }
+  .progress-copy { margin-bottom: 6px; }
+  .list-tools { margin: 10px 0 6px; }
+  .product-row { min-height: 52px; }
+  /* The bars: icons without captions, a lower quick-add bar. */
+  .bottom-nav { height: 46px; padding-top: 2px; padding-bottom: 2px; }
+  .nav-button small { display: none; }
+  .quick-add-bar { padding-top: 7px; padding-bottom: 8px; }
+  .quick-add-bar input { height: 40px; }
+  .quick-add-button { width: 40px; height: 40px; }
+  .toast { bottom: calc(var(--mobile-safe-area-height) + 56px); }
+  /* Lists tab: the greeting gives way, the app's name stays in the header. */
+  .home-screen .welcome-block:not(.compact-welcome) { display: none; }
+  /* A list: no app header; its "..." takes the place of the share button (sending the list as
+     text is also in that menu). */
+  .list-screen { position: relative; }
+  .list-screen .brand-home { display: none; }
+  .list-screen .brand-header { position: absolute; z-index: 2; top: calc(var(--safe-top, 0px) + 10px); right: 14px; height: auto; margin: 0; }
+  .list-screen .list-heading-row { padding-right: 46px; }
+  .list-screen .list-heading-row > .icon-button { display: none; }
+}
