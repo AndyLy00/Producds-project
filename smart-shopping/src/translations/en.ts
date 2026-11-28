@@ -509,6 +509,12 @@ const en: Record<string, string> = {
   "Семья этот список не увидит": "The family will not see this list",
   "Список увидит вся семья": "The whole family will see this list",
   "Вы в семье. Ваши прежние списки остались личными": "You are in the family. Your earlier lists stayed personal",
+  "ЛИЧНЫЕ СПИСКИ — СЕМЬЯ ИХ НЕ ВИДИТ": "PERSONAL LISTS — THE FAMILY DOES NOT SEE THEM",
+  "в истории": "in the history",
+  "Открыть семье": "Share with family",
+  "Открыть семье все ({count})": "Share all with family ({count})",
+  "Личный": "Personal",
+  "Открыто семье списков: {count}": "Lists shared with the family: {count}",
 };
 
 export default en;

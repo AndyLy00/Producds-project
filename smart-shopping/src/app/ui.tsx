@@ -1,5 +1,5 @@
 // Small building blocks shared by the screens and sheets.
-import { BackpackIcon, BellIcon, CheckIcon, Cross2Icon, DragHandleDots2Icon, HeartIcon, MixIcon, PersonIcon, PlusIcon, StarFilledIcon, StarIcon, UpdateIcon } from "@radix-ui/react-icons";
+import { BackpackIcon, BellIcon, CheckIcon, LockClosedIcon, Cross2Icon, DragHandleDots2Icon, HeartIcon, MixIcon, PersonIcon, PlusIcon, StarFilledIcon, StarIcon, UpdateIcon } from "@radix-ui/react-icons";
 import { memo, useState, type PointerEvent, type ReactNode } from "react";
 import { currentShopper, formatReminder, nextReminder, personName, productImage, type ShoppingItem, type ShoppingList } from "../model";
 import { usePhoto } from "../photos";
@@ -47,9 +47,12 @@ export function ListBadges({ app, list }: { app: ShoppingApp; list: ShoppingList
   // Who goes to the store; only while the list is still to be bought.
   const shopper = currentShopper(list, app.familyEmails)?.email;
   const mine = shopper !== undefined && shopper === app.cloud.email?.toLowerCase();
-  if (!sharing && !store && !shown && !shopper) return null;
+  // In a family, a list it does not see says so.
+  const personal = Boolean(list.personal) && app.familyEmails.length > 1;
+  if (!sharing && !store && !shown && !shopper && !personal) return null;
   return (
     <span className="list-badges">
+      {personal && <span className="badge badge-personal"><LockClosedIcon /> {t("Личный")}</span>}
       {shopper && <span className={`badge ${mine ? "badge-shopper" : ""}`}><BackpackIcon /> {mine ? t("Идёте вы") : t("Идёт: {name}", { name: personName(shopper) })}</span>}
       {sharing && <span className="badge"><PersonIcon /> {sharing.members}</span>}
       {store && <span className="badge"><MixIcon /> {store}</span>}

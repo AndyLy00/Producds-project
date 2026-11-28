@@ -22,6 +22,12 @@ export function FamilySheet({ app }: SheetProps<"family">) {
   }
   const family = cloud.family;
   const inFamily = Boolean(family && family.members.length > 1);
+  // The user's own lists the family does not see: open lists first, then the history.
+  const personal = inFamily
+    ? alive(app.data.lists)
+        .filter((list) => { const sharing = app.data.sharing[list.id]; return list.personal && (!sharing || sharing.owner); })
+        .sort((a, b) => Number(Boolean(a.completedAt)) - Number(Boolean(b.completedAt)) || b.createdAt - a.createdAt)
+    : [];
   const createLink = () => void run(async () => { const link = await cloud.familyActions.invite(); setFamilyState((previous) => ({ ...previous, link })); });
   return (
     <div className="sheet-form">
@@ -50,6 +56,18 @@ export function FamilySheet({ app }: SheetProps<"family">) {
             <button type="button" className="destructive-button" disabled={busy} onClick={() => { setLeaving(false); app.leaveFamily(); }}><ExitIcon /> {busy ? t("Подождите…") : t("Выйти")}</button>
             <button type="button" className="secondary-button" disabled={busy} onClick={() => setLeaving(false)}>{t("Остаться")}</button>
           </div>
+        </section>
+      )}
+      {personal.length > 0 && (
+        <section className="sheet-section">
+          <p className="settings-label">{t("ЛИЧНЫЕ СПИСКИ — СЕМЬЯ ИХ НЕ ВИДИТ")}</p>
+          {personal.map((list) => (
+            <div className="member-row" key={list.id}>
+              <LockClosedIcon /> <span>{list.name}{list.completedAt ? <small> · {t("в истории")}</small> : null}</span>
+              <button type="button" className="chip-button" disabled={busy} onClick={() => app.shareWithFamily([list.id])}>{t("Открыть семье")}</button>
+            </div>
+          ))}
+          {personal.length > 1 && <button type="button" className="secondary-button" disabled={busy} onClick={() => app.shareWithFamily(personal.map((list) => list.id))}><HomeIcon /> {t("Открыть семье все ({count})", { count: personal.length })}</button>}
         </section>
       )}
       {familyState.link ? (

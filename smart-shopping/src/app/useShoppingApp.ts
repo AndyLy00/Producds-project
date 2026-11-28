@@ -907,6 +907,17 @@ export function useShoppingApp() {
     notify(personal ? t("Список стал личным — семья его не видит") : t("Список снова виден всей семье"));
   }
 
+  // Opens personal lists to the family, for example the ones kept personal when joining it.
+  function shareWithFamily(listIds: string[]) {
+    if (!listIds.length) return;
+    const now = Date.now();
+    change((previous) => ({
+      ...previous,
+      lists: previous.lists.map((list) => (listIds.includes(list.id) && list.personal ? { ...list, personal: false, updatedAt: now } : list)),
+    }));
+    notify(listIds.length === 1 ? t("Список снова виден всей семье") : t("Открыто семье списков: {count}", { count: listIds.length }));
+  }
+
   function openShare(list: ShoppingList) {
     setShareState({ link: "", email: "", members: [] });
     openSheet({ kind: "share", listId: list.id });
@@ -946,7 +957,7 @@ export function useShoppingApp() {
     startCooking, goToStep, stopCooking, startStepTimer, allowExactAlarms,
     openStore, saveStore, openCategories, addCategory, setReminder, setRepeat,
     lang, changeLanguage, familyEmails,
-    openFamily, joinFamily, leaveFamily, togglePersonal,
+    openFamily, joinFamily, leaveFamily, togglePersonal, shareWithFamily,
     openAccount, run, submitAccount, openPasswordSheet, openDeleteAccount, startVerification, signOut, openShare,
   };
 }

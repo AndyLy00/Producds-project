@@ -509,6 +509,12 @@ const ro: Record<string, string> = {
   "Семья этот список не увидит": "Familia nu va vedea această listă",
   "Список увидит вся семья": "Întreaga familie va vedea această listă",
   "Вы в семье. Ваши прежние списки остались личными": "Sunteți în familie. Listele dvs. de dinainte au rămas personale",
+  "ЛИЧНЫЕ СПИСКИ — СЕМЬЯ ИХ НЕ ВИДИТ": "LISTE PERSONALE — FAMILIA NU LE VEDE",
+  "в истории": "în istoric",
+  "Открыть семье": "Deschideți familiei",
+  "Открыть семье все ({count})": "Deschideți-le pe toate familiei ({count})",
+  "Личный": "Personală",
+  "Открыто семье списков: {count}": "Liste deschise familiei: {count}",
 };
 
 export default ro;

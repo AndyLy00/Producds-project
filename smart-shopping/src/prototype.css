@@ -351,6 +351,8 @@
 .badge svg { width: 11px; height: 11px; }
 .badge-alert { background: color-mix(in srgb, var(--tomato) 15%, transparent); color: var(--tomato); }
 .badge-shopper { background: var(--green); color: var(--white); }
+.badge-personal { background: var(--paper-deep); color: var(--muted); }
+.member-row .chip-button { flex: 0 0 auto; height: 30px; }
 .sort-chip-active { border-color: var(--green); background: var(--green-soft); }
 .complete-button { width: 100%; margin-top: 16px; }
 .drag-handle { display: grid; width: 22px; height: 40px; flex: 0 0 auto; place-items: center; color: var(--muted); cursor: grab; user-select: none; }
