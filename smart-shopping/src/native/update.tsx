@@ -39,20 +39,30 @@ function readDismissed() {
   }
 }
 
+// Google Play build: Play itself says whether a newer version is available to this user (In-App
+// Updates), so the window only appears once the update can really be installed from Play.
+async function fetchPlayUpdate(): Promise<Update | null> {
+  const { AppUpdate, AppUpdateAvailability } = await import("@capawesome/capacitor-app-update");
+  const info = await AppUpdate.getAppUpdateInfo();
+  const code = Number(info.availableVersionCode);
+  if (info.updateAvailability !== AppUpdateAvailability.UPDATE_AVAILABLE || !Number.isInteger(code)) return null;
+  return { code, name: info.availableVersionName ?? t("сборка {code}", { code }), url: "" };
+}
+
 export function UpdateBanner() {
   const [update, setUpdate] = useState<Update | null>(null);
   const [dismissed, setDismissed] = useState(readDismissed);
 
   useEffect(() => {
     // A local build has no build number to compare with.
-    if (__APP_VERSION_CODE__ === 0 || fromPlay) return;
+    if (__APP_VERSION_CODE__ === 0) return;
     let lastCheck = 0;
     let active = true;
     const check = () => {
       if (document.visibilityState !== "visible" || Date.now() - lastCheck < CHECK_INTERVAL) return;
       lastCheck = Date.now();
       // Being offline or rate-limited just means no banner until the next check.
-      fetchUpdate().then(
+      (fromPlay ? fetchPlayUpdate() : fetchUpdate()).then(
         (found) => active && setUpdate(found),
         () => undefined,
       );
@@ -75,6 +85,23 @@ export function UpdateBanner() {
       // Without storage the banner simply returns on the next launch.
     }
   };
+
+  if (fromPlay) {
+    const openPlay = () => {
+      void import("@capawesome/capacitor-app-update").then(({ AppUpdate }) => AppUpdate.openAppStore()).catch(() => undefined);
+      dismiss();
+    };
+    return (
+      <div className="update-dialog-overlay">
+        <div className="update-dialog" role="dialog" aria-modal="true" aria-labelledby="update-dialog-title">
+          <strong id="update-dialog-title">{t("Вышла новая версия «Корзины»")}</strong>
+          <p>{t("Установите обновление {name} из Google Play, чтобы получить новые функции и исправления.", { name: update.name })}</p>
+          <button type="button" className="primary-button" onClick={openPlay}>{t("Обновить")}</button>
+          <button type="button" className="text-action" onClick={dismiss}>{t("Позже")}</button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="update-banner" role="status">

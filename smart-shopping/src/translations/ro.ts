@@ -517,6 +517,9 @@ const ro: Record<string, string> = {
   "Открыто семье списков: {count}": "Liste deschise familiei: {count}",
   "Чёрный фон (OLED)": "Fundal negru (OLED)",
   "Настоящий чёрный: на OLED-экране меньше расход батареи": "Negru adevărat: consumă mai puțină baterie pe un ecran OLED",
+  "Вышла новая версия «Корзины»": "A apărut o versiune nouă a Korzina",
+  "Установите обновление {name} из Google Play, чтобы получить новые функции и исправления.": "Instalați actualizarea {name} din Google Play pentru funcții noi și remedieri.",
+  "Позже": "Mai târziu",
 };
 
 export default ro;

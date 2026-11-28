@@ -517,6 +517,9 @@ const en: Record<string, string> = {
   "Открыто семье списков: {count}": "Lists shared with the family: {count}",
   "Чёрный фон (OLED)": "Black background (OLED)",
   "Настоящий чёрный: на OLED-экране меньше расход батареи": "True black: uses less battery on an OLED screen",
+  "Вышла новая версия «Корзины»": "A new version of Korzina is out",
+  "Установите обновление {name} из Google Play, чтобы получить новые функции и исправления.": "Install update {name} from Google Play to get the new features and fixes.",
+  "Позже": "Later",
 };
 
 export default en;
