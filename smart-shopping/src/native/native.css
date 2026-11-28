@@ -273,13 +273,15 @@ img {
 
 /* In a desktop browser (the Vercel site) the app keeps a phone-like column instead of
    stretching across the window. The transform makes #root the containing block of the
-   fixed-position update banner; sheets are portalled to <body> and are limited separately. */
+   fixed-position update banner; sheets are portalled to <body> and are limited separately.
+   The Android app (html.native-app, src/native/main.tsx) uses the whole screen instead: an
+   unfolded foldable or a tablet gets the wide layout of src/prototype.css. */
 @media (min-width: 620px) {
-  body {
+  html:not(.native-app) body {
     background: var(--paper-deep);
   }
 
-  #root {
+  html:not(.native-app) #root {
     right: auto;
     left: 50%;
     width: 480px;
@@ -287,8 +289,16 @@ img {
     box-shadow: 0 0 0 1px var(--line);
   }
 
-  .bottom-sheet {
+  html:not(.native-app) .bottom-sheet {
     max-width: 480px;
+    margin: 0 auto;
+  }
+}
+
+/* Sheets on a wide screen of the app: a comfortable width in the middle, not edge to edge. */
+@media (min-width: 600px) {
+  html.native-app .bottom-sheet {
+    max-width: 600px;
     margin: 0 auto;
   }
 }

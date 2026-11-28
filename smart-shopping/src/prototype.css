@@ -585,3 +585,45 @@
 @keyframes pop-in { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: scale(1); } }
 @keyframes rise-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* --- Screen sizes ------------------------------------------------------------------------------
+   The narrow cover screen of a foldable (Galaxy Z Fold: 280-320 px) and wide screens (the same
+   phone unfolded, tablets). Sized by the app's own width - a container query, not the window -
+   so on a desktop the site stays a phone-wide column in a wide window (src/native/native.css). */
+.shopping-app { container: app / inline-size; }
+
+@container app (max-width: 340px) {
+  .screen-content { padding-right: 14px; padding-left: 14px; }
+  .brand-header,
+  .home-screen .brand-header { margin-bottom: 14px; }
+  .welcome-block { margin-bottom: 18px; }
+  .welcome-block h1 { font-size: 25px; letter-spacing: -0.8px; }
+  .welcome-subtitle { font-size: 12px; }
+  /* The decorative tomatoes would cover the title and the buttons next to it. */
+  .welcome-block::after,
+  .list-heading-row::after { display: none; }
+  .list-heading-copy h1 { display: -webkit-box; font-size: 20px; letter-spacing: -0.6px; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .list-heading-row + .list-badges { margin-left: 0; }
+  .list-tools { gap: 6px; }
+  .sort-chip { padding: 0 8px; }
+  .product-row { min-height: 58px; gap: 7px; }
+  .product-art { width: 32px; height: 34px; }
+  .product-name { font-size: 14px; }
+  .favorite-button { width: 24px; }
+  .list-card-main { padding: 11px 12px 10px; }
+  .quick-add-bar { gap: 6px; padding: 9px 10px 10px; }
+  .quick-add-bar input { height: 44px; padding: 0 12px; font-size: 13px; }
+  .quick-add-button { width: 44px; height: 44px; }
+  .quick-add-more { width: 28px; }
+  .bottom-nav { padding-right: 2px; padding-left: 2px; }
+  .nav-button small { font-size: 8px; }
+}
+
+@container app (min-width: 600px) {
+  /* Lines stay readable: the content keeps a comfortable width in the middle. */
+  .screen-content { max-width: 760px; margin: 0 auto; padding-right: 32px; padding-left: 32px; }
+  .shopping-lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .quick-add-bar { padding-right: max(18px, calc((100% - 724px) / 2)); padding-left: max(18px, calc((100% - 724px) / 2)); }
+  .bottom-nav { padding-right: max(6px, calc((100% - 600px) / 2)); padding-left: max(6px, calc((100% - 600px) / 2)); }
+  .toast { right: max(16px, calc((100% - 520px) / 2)); left: max(16px, calc((100% - 520px) / 2)); }
+}

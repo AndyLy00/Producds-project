@@ -11,6 +11,8 @@ import "../prototype.css";
 import "./native.css";
 
 if (Capacitor.isNativePlatform()) {
+  // Lets the styles tell the app from the site (src/native/native.css).
+  document.documentElement.classList.add("native-app");
   // The system back button first goes to the app (close a sheet, leave a list); it only
   // closes the app when the app has nothing left to go back from.
   void CapacitorApp.addListener("backButton", () => {
