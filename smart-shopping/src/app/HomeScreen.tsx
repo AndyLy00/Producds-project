@@ -105,7 +105,6 @@ export function HomeScreen({ app }: { app: ShoppingApp }) {
         <main className="home-screen screen-content" style={{ "--ad-height": `${adHeight}px` } as CSSProperties}>
           <header className="brand-header">
             <div className="brand-home"><span className="brand-mark" aria-hidden="true"><BackpackIcon /></span><span>{t("Корзина")}</span></div>
-            <button className="icon-button header-action" aria-label={t("Настройки")} onClick={() => setTab("settings")}><GearIcon /></button>
           </header>
           {tab === "lists" && <ListsTab app={app} />}
           {tab === "favorites" && <FavoritesTab app={app} />}
