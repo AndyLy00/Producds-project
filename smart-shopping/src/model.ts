@@ -94,7 +94,8 @@ export type RecipeStep = { id: string; text: string; minutes?: number };
 // `photo` is the id of a photo (src/photos.ts).
 export type Recipe = { id: string; name: string; note: string; ingredients: Product[]; steps?: RecipeStep[]; photo?: string; updatedAt: number; deleted?: boolean };
 export type Category = { id: string; name: string; updatedAt: number; deleted?: boolean };
-export type Settings = { darkMode: boolean; updatedAt: number };
+// `oled`: in the dark theme, a true black background for OLED screens.
+export type Settings = { darkMode: boolean; oled?: boolean; updatedAt: number };
 // Received from the server for lists that more than one account has; never edited locally.
 // `family`: the list is open to the whole family, not only to its own members.
 export type Sharing = Record<string, { members: number; owner: boolean; family?: boolean }>;

@@ -1,5 +1,5 @@
 // Settings: theme, account, stores and own categories.
-import { BookmarkIcon, ChevronRightIcon, EyeOpenIcon, GlobeIcon, HomeIcon, EnvelopeClosedIcon, ExitIcon, LockClosedIcon, MixIcon, MoonIcon, PersonIcon, PlusIcon, SunIcon, TrashIcon } from "@radix-ui/react-icons";
+import { BookmarkIcon, ChevronRightIcon, EyeOpenIcon, GlobeIcon, HomeIcon, EnvelopeClosedIcon, ExitIcon, LockClosedIcon, MixIcon, MoonIcon, PersonIcon, PlusIcon, ShadowIcon, SunIcon, TrashIcon } from "@radix-ui/react-icons";
 import { API_ORIGIN } from "../api-origin";
 import { useAdPrivacyOptions } from "../ads";
 import { alive } from "../model";
@@ -13,7 +13,9 @@ export function SettingsTab({ app }: { app: ShoppingApp }) {
   const customCategories = alive(data.categories);
   return <>
     <section className="welcome-block compact-welcome"><p className="eyebrow">{t("ПЕРСОНАЛИЗАЦИЯ")}</p><h1>{t("Настройки")}</h1><p className="welcome-subtitle">{t("Подстройте приложение под себя.")}</p></section>
-    <section className="settings-group"><p className="settings-label">{t("ВНЕШНИЙ ВИД")}</p><button className="setting-row" onClick={app.toggleDarkMode}><span className="setting-icon">{data.settings.darkMode ? <MoonIcon /> : <SunIcon />}</span><span><b>{data.settings.darkMode ? t("Тёмная тема") : t("Светлая тема")}</b><small>{t("Нажмите, чтобы переключить оформление")}</small></span><span className={`theme-switch ${data.settings.darkMode ? "switch-on" : ""}`}><i /></span></button></section>
+    <section className="settings-group"><p className="settings-label">{t("ВНЕШНИЙ ВИД")}</p><button className="setting-row" onClick={app.toggleDarkMode}><span className="setting-icon">{data.settings.darkMode ? <MoonIcon /> : <SunIcon />}</span><span><b>{data.settings.darkMode ? t("Тёмная тема") : t("Светлая тема")}</b><small>{t("Нажмите, чтобы переключить оформление")}</small></span><span className={`theme-switch ${data.settings.darkMode ? "switch-on" : ""}`}><i /></span></button>
+      {data.settings.darkMode && <button className="setting-row" role="switch" aria-checked={data.settings.oled === true} onClick={app.toggleOled}><span className="setting-icon"><ShadowIcon /></span><span><b>{t("Чёрный фон (OLED)")}</b><small>{t("Настоящий чёрный: на OLED-экране меньше расход батареи")}</small></span><span className={`theme-switch ${data.settings.oled ? "switch-on" : ""}`}><i /></span></button>}
+    </section>
 
     <section className="settings-group"><p className="settings-label">{t("ЯЗЫК")}</p>
       <button className="setting-row" onClick={() => app.openSheet({ kind: "language" })}><span className="setting-icon"><GlobeIcon /></span><span><b>{languages.find((entry) => entry.id === app.lang)?.name}</b><small>{t("Язык приложения")}</small></span><ChevronRightIcon /></button>

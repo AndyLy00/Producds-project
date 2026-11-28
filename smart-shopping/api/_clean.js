@@ -137,7 +137,7 @@ export function cleanProfile(value) {
       updatedAt: stamp(category.updatedAt),
       ...tombstone(category),
     })),
-    settings: { darkMode: settings.darkMode === true, updatedAt: stamp(settings.updatedAt) },
+    settings: { darkMode: settings.darkMode === true, ...(settings.oled === true ? { oled: true } : {}), updatedAt: stamp(settings.updatedAt) },
   };
 }
 

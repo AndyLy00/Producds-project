@@ -515,6 +515,8 @@ const en: Record<string, string> = {
   "Открыть семье все ({count})": "Share all with family ({count})",
   "Личный": "Personal",
   "Открыто семье списков: {count}": "Lists shared with the family: {count}",
+  "Чёрный фон (OLED)": "Black background (OLED)",
+  "Настоящий чёрный: на OLED-экране меньше расход батареи": "True black: uses less battery on an OLED screen",
 };
 
 export default en;

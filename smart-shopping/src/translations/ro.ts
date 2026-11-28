@@ -515,6 +515,8 @@ const ro: Record<string, string> = {
   "Открыть семье все ({count})": "Deschideți-le pe toate familiei ({count})",
   "Личный": "Personală",
   "Открыто семье списков: {count}": "Liste deschise familiei: {count}",
+  "Чёрный фон (OLED)": "Fundal negru (OLED)",
+  "Настоящий чёрный: на OLED-экране меньше расход батареи": "Negru adevărat: consumă mai puțină baterie pe un ecran OLED",
 };
 
 export default ro;

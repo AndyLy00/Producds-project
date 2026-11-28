@@ -53,6 +53,21 @@
   --white: #202f24;
 }
 
+/* The dark theme on black, for OLED screens: black pixels are off. Cards and lines stay just
+   visible so the layout keeps its shape. */
+.shopping-app.theme-dark.theme-oled,
+:root.smart-shopping-dark.smart-shopping-oled {
+  --paper: #000000;
+  --paper-deep: #161616;
+  --ink: #f4f0e5;
+  --muted: #9d9f96;
+  --line: #262826;
+  --green: #9ac58f;
+  --green-soft: #142419;
+  --tomato: #ed755d;
+  --white: #0b0c0b;
+}
+
 .bottom-sheet { background: var(--paper); color: var(--ink); }
 .sheet-title { color: var(--ink); }
 .sheet-description { color: var(--muted); }

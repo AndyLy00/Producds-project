@@ -2,7 +2,7 @@
 // (src/model.ts) and how the server keeps it (api/_clean.js).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cleanList } from "../api/_clean.js";
+import { cleanList, cleanProfile } from "../api/_clean.js";
 import { currentShopper, personName, stampNewItems } from "../src/model.ts";
 
 const item = (id, extra = {}) => ({ id, name: id, quantity: "1", unit: "шт.", category: "", note: "", purchased: false, favorite: false, order: 0, updatedAt: 1, ...extra });
@@ -49,4 +49,10 @@ test("the shopper shows only while the list is to buy and they are still in the 
   assert.equal(currentShopper(list([], { shopper }), ["ion@example.com"]), undefined);
   assert.equal(currentShopper(list([], { shopper }), []), undefined);
   assert.equal(currentShopper(list([], { shopper, completedAt: 9 }), family), undefined);
+});
+
+test("the server keeps the OLED choice of the dark theme, and nothing else in settings", () => {
+  const settings = (value) => cleanProfile({ settings: value }).settings;
+  assert.deepEqual(settings({ darkMode: true, oled: true, updatedAt: 5, extra: "x" }), { darkMode: true, oled: true, updatedAt: 5 });
+  assert.deepEqual(settings({ darkMode: true, oled: "yes", updatedAt: 5 }), { darkMode: true, updatedAt: 5 });
 });

@@ -130,10 +130,13 @@ export function useShoppingApp() {
     document.title = t("Корзина — список покупок");
   }, [lang]);
 
+  // The root classes color what lies outside the app (sheets, system bars: src/native/main.tsx).
+  const oled = data.settings.darkMode && data.settings.oled === true;
   useEffect(() => {
     document.documentElement.classList.toggle("smart-shopping-dark", data.settings.darkMode);
-    return () => document.documentElement.classList.remove("smart-shopping-dark");
-  }, [data.settings.darkMode]);
+    document.documentElement.classList.toggle("smart-shopping-oled", oled);
+    return () => document.documentElement.classList.remove("smart-shopping-dark", "smart-shopping-oled");
+  }, [data.settings.darkMode, oled]);
 
   useEffect(() => {
     if (sheet !== null) return;
@@ -396,8 +399,13 @@ export function useShoppingApp() {
     }));
   }
 
+  // The other settings are kept: switching the theme must not drop the OLED choice.
   function toggleDarkMode() {
-    change((previous) => ({ ...previous, settings: { darkMode: !previous.settings.darkMode, updatedAt: Date.now() } }));
+    change((previous) => ({ ...previous, settings: { ...previous.settings, darkMode: !previous.settings.darkMode, updatedAt: Date.now() } }));
+  }
+
+  function toggleOled() {
+    change((previous) => ({ ...previous, settings: { ...previous.settings, oled: !previous.settings.oled, updatedAt: Date.now() } }));
   }
 
   const openSheet = (next: Sheet) => {
@@ -950,7 +958,7 @@ export function useShoppingApp() {
     // Derived
     activeLists, history, categories, currentList, favorites, storeName, sheetList, hints, cooking, cookingRecipe, timers, exactAlarms,
     // Actions
-    notify, undo, patchList, patchItem, togglePurchased, sendShopper, removeEntity, toggleDarkMode, openSheet, closeSheet,
+    notify, undo, patchList, patchItem, togglePurchased, sendShopper, removeEntity, toggleDarkMode, toggleOled, openSheet, closeSheet,
     openList, closeList: () => setCurrentListId(null), startNewList, addList, addListWithReminder, submitListName, deleteList, completeList, repeatList, saveAsTemplate, sendAsText,
     openProductSheet, saveProduct, addQuick, quickAdd, deleteProduct, clearPurchased, toggleSortMode, reorder, addProductsTo, addToSomeList,
     openRecipe, saveRecipe, editStep, addStep, removeStep, moveStep, pickRecipePhoto, removeRecipePhoto,
