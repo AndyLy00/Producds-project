@@ -73,6 +73,17 @@ const actions = {
     const { family } = await validInvite(db, body.token);
     if (family.members.includes(user._id)) return json(200, { ok: true });
     if (await familyOf(db, user)) throw new HttpError(409, "Вы уже в другой семье. Сначала выйдите из неё в настройках.");
+    // { keepPersonal: true }: the newcomer's own lists stay theirs alone. They are made personal
+    // before the newcomer is in the family, so the family never sees them; the newer stamp makes
+    // the change win when the app sends its copy (shared/merge.js). Lists that others shared
+    // with the newcomer are left as they are.
+    if (body.keepPersonal === true) {
+      const now = Date.now();
+      await db.collection("lists").updateMany(
+        { ownerId: user._id, "data.personal": { $ne: true }, "data.deleted": { $ne: true } },
+        { $set: { "data.personal": true, "data.updatedAt": now, serverUpdatedAt: now }, $inc: { rev: 1 } },
+      );
+    }
     const joined = await db.collection("families").updateOne(
       { _id: family._id, [`members.${MAX_FAMILY - 1}`]: { $exists: false } },
       { $addToSet: { members: user._id } },

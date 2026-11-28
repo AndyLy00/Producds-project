@@ -498,6 +498,17 @@ const ro: Record<string, string> = {
   "Список в истории. Напоминание {rule} продолжит приходить": "Lista e în istoric. Mementoul {rule} va continua să vină",
   "«{name}» в истории — нажмите «Повторить», чтобы собрать список снова": "„{name}” e în istoric — atingeți „Repetați” pentru a face lista din nou",
   "Пора повторить список «{name}»": "E timpul să repetați lista „{name}”",
+  "В семье списки общие: вы увидите списки семьи, а новые списки по умолчанию увидит семья. Любой список можно сделать личным в меню «⋯».": "În familie listele sunt comune: veți vedea listele familiei, iar listele noi le vede implicit familia. Orice listă poate deveni personală din meniul „⋯”.",
+  "Ваши списки": "Listele dvs.",
+  "ВАШИ СПИСКИ ({count})": "LISTELE DVS. ({count})",
+  "Оставить личными": "Păstrați-le personale",
+  "Семья их не увидит. Они сохранятся, и любой можно потом открыть семье": "Familia nu le va vedea. Ele rămân, iar oricare poate fi deschisă familiei mai târziu",
+  "Сделать общими": "Faceți-le comune",
+  "Семья сразу увидит все ваши списки": "Familia vă va vedea imediat toate listele",
+  "Только для меня": "Doar pentru mine",
+  "Семья этот список не увидит": "Familia nu va vedea această listă",
+  "Список увидит вся семья": "Întreaga familie va vedea această listă",
+  "Вы в семье. Ваши прежние списки остались личными": "Sunteți în familie. Listele dvs. de dinainte au rămas personale",
 };
 
 export default ro;

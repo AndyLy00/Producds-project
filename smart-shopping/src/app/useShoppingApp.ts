@@ -78,6 +78,8 @@ export function useShoppingApp() {
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [form, setForm] = useState<Product>(blankProduct);
   const [listName, setListName] = useState("");
+  // "Only for me" when creating a list in a family (src/app/sheets/ListSheets.tsx).
+  const [listPersonal, setListPersonal] = useState(false);
   const [quickName, setQuickName] = useState("");
   const [showPurchased, setShowPurchased] = useState(true);
   const [toast, setToast] = useState<Toast | null>(null);
@@ -418,6 +420,7 @@ export function useShoppingApp() {
 
   function startNewList() {
     setListName("");
+    setListPersonal(false);
     openSheet({ kind: "list" });
   }
 
@@ -435,14 +438,20 @@ export function useShoppingApp() {
       notify(t("Название списка изменено"));
       closeSheet();
     } else {
-      addList(newList(listName));
+      addList(createdList());
     }
+  }
+
+  // The list being created: personal when the user chose "only for me" in a family.
+  function createdList() {
+    const list = newList(listName);
+    return listPersonal && familyEmails.length > 1 ? { ...list, personal: true } : list;
   }
 
   // A new list whose reminder is set right away: the list opens with the reminder sheet over it.
   function addListWithReminder() {
     if (!listName.trim()) return;
-    const list = newList(listName);
+    const list = createdList();
     change((previous) => ({ ...previous, lists: [list, ...previous.lists] }));
     openList(list.id);
     setReminderValue(toLocalInput(at(1, 10)));
@@ -865,8 +874,26 @@ export function useShoppingApp() {
     openSheet({ kind: "family" });
   }
 
-  function joinFamily(token: string) {
-    void run(() => cloud.familyActions.join(token), () => { closeSheet(); setTab("lists"); notify(t("Вы в семье — списки теперь общие")); });
+  // keepPersonal: the lists the user has now stay theirs alone; the server marks the ones it
+  // has, and here the ones that may not have reached it yet are marked too. Lists others shared
+  // with the user are not theirs to change.
+  function joinFamily(token: string, keepPersonal: boolean) {
+    if (keepPersonal) {
+      const now = Date.now();
+      change((previous) => ({
+        ...previous,
+        lists: previous.lists.map((list) => {
+          const sharing = previous.sharing[list.id];
+          const own = !sharing || sharing.owner;
+          return own && !list.deleted && !list.personal ? { ...list, personal: true, updatedAt: now } : list;
+        }),
+      }));
+    }
+    void run(() => cloud.familyActions.join(token, keepPersonal), () => {
+      closeSheet();
+      setTab("lists");
+      notify(keepPersonal ? t("Вы в семье. Ваши прежние списки остались личными") : t("Вы в семье — списки теперь общие"));
+    });
   }
 
   function leaveFamily() {
@@ -907,7 +934,7 @@ export function useShoppingApp() {
     // State
     data, tab, setTab, query, setQuery, sheet, form, setForm, listName, setListName, quickName, setQuickName,
     showPurchased, setShowPurchased, toast, setToast, recipeForm, setRecipeForm, storeForm, setStoreForm,
-    categoryName, setCategoryName, reminderValue, setReminderValue, credentials, setCredential, formError, setFormError, busy,
+    categoryName, setCategoryName, listPersonal, setListPersonal, reminderValue, setReminderValue, credentials, setCredential, formError, setFormError, busy,
     shareState, setShareState, familyState, setFamilyState, googleButton, keyboard, cloud,
     // Derived
     activeLists, history, categories, currentList, favorites, storeName, sheetList, hints, cooking, cookingRecipe, timers, exactAlarms,

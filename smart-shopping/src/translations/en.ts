@@ -498,6 +498,17 @@ const en: Record<string, string> = {
   "Список в истории. Напоминание {rule} продолжит приходить": "The list is in the history. The reminder {rule} will keep coming",
   "«{name}» в истории — нажмите «Повторить», чтобы собрать список снова": "“{name}” is in the history — tap “Repeat” to make the list again",
   "Пора повторить список «{name}»": "Time to repeat “{name}”",
+  "В семье списки общие: вы увидите списки семьи, а новые списки по умолчанию увидит семья. Любой список можно сделать личным в меню «⋯».": "In a family, lists are shared: you will see the family's lists, and the family sees new lists by default. Any list can be made personal in the “⋯” menu.",
+  "Ваши списки": "Your lists",
+  "ВАШИ СПИСКИ ({count})": "YOUR LISTS ({count})",
+  "Оставить личными": "Keep them personal",
+  "Семья их не увидит. Они сохранятся, и любой можно потом открыть семье": "The family will not see them. They are kept, and you can share any of them with the family later",
+  "Сделать общими": "Share them",
+  "Семья сразу увидит все ваши списки": "The family will see all your lists at once",
+  "Только для меня": "Only for me",
+  "Семья этот список не увидит": "The family will not see this list",
+  "Список увидит вся семья": "The whole family will see this list",
+  "Вы в семье. Ваши прежние списки остались личными": "You are in the family. Your earlier lists stayed personal",
 };
 
 export default en;

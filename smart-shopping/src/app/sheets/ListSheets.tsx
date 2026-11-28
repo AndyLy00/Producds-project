@@ -62,6 +62,13 @@ export function ListNameSheet({ app, sheet }: Props<"list">) {
     <form className="sheet-form" onSubmit={app.submitListName}>
       <SheetClose app={app} />
       <Field label={t("Название списка")}><KeyboardInput placeholder={t("Например, покупки на выходные")} value={app.listName} onChange={(event) => app.setListName(event.target.value)} onBlur={() => app.keyboard.hide()} /></Field>
+      {!sheet.listId && app.familyEmails.length > 1 && (
+        <button type="button" role="switch" aria-checked={app.listPersonal} className="setting-row personal-switch" onPointerDown={keepFocus} onClick={() => app.setListPersonal((value) => !value)}>
+          <span className="setting-icon">{app.listPersonal ? <LockClosedIcon /> : <HomeIcon />}</span>
+          <span><b>{t("Только для меня")}</b><small>{app.listPersonal ? t("Семья этот список не увидит") : t("Список увидит вся семья")}</small></span>
+          <span className={`theme-switch ${app.listPersonal ? "switch-on" : ""}`}><i /></span>
+        </button>
+      )}
       <div className="sheet-actions" onPointerDown={keepFocus}>
         <button className="primary-button" disabled={!app.listName.trim()}>{sheet.listId ? t("Сохранить") : t("Создать список")}</button>
         {!sheet.listId && <button type="button" className="secondary-button" disabled={!app.listName.trim()} onClick={app.addListWithReminder}><BellIcon /> {t("Создать и настроить напоминание")}</button>}
@@ -72,7 +79,7 @@ export function ListNameSheet({ app, sheet }: Props<"list">) {
           <div className="chip-wrap">
             {templates.map((template: Template) => (
               <span className="chip" key={template.id}>
-                <button type="button" onClick={() => app.addList(addProducts(newList(template.name), template.items))}><BookmarkIcon /> {template.name} <small>{template.items.length}</small></button>
+                <button type="button" onClick={() => app.addList(addProducts({ ...newList(template.name), ...(app.listPersonal && app.familyEmails.length > 1 ? { personal: true } : {}) }, template.items))}><BookmarkIcon /> {template.name} <small>{template.items.length}</small></button>
                 <button type="button" aria-label={t("Удалить шаблон {name}", { name: template.name })} onClick={() => app.removeEntity("templates", template.id, t("Шаблон удалён"))}><Cross2Icon /></button>
               </span>
             ))}

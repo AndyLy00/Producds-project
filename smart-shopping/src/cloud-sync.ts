@@ -298,8 +298,9 @@ export function useCloudSync(
   const familyActions = {
     invite: (email?: string) => familyCall<{ link: string }>({ action: "invite", email }).then(async (result) => { await refreshFamily(); return result.link; }),
     preview: (token: string) => familyCall<FamilyInvite>({ action: "preview", token }),
-    join: async (token: string) => {
-      await familyCall({ action: "join", token });
+    // keepPersonal: the user's own lists stay theirs alone (api/family.js).
+    join: async (token: string, keepPersonal: boolean) => {
+      await familyCall({ action: "join", token, keepPersonal });
       await resync();
     },
     leave: async () => {

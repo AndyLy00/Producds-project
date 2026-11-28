@@ -401,6 +401,28 @@ test("a family sees all of each other's lists except personal ones", { skip }, a
   assert.deepEqual(who.body.members.map((member) => member.email).sort(), ["anna-f@example.com", "boris-f@example.com"]);
 });
 
+test("joining with keepPersonal keeps the newcomer's own lists to themselves, also after the app syncs", { skip }, async () => {
+  const lena = (await register("lena-f@example.com")).token;
+  const pavel = (await register("pavel-f@example.com")).token;
+  const old = Date.now() - 60_000;
+  await call(api.sync, { lists: [list("K1", "Ленины старые", old)], profile: profile(), since: 0 }, { token: lena });
+  await call(api.sync, { lists: [list("K2", "Павла", old)], profile: profile(), since: 0 }, { token: pavel });
+  // Pavel shares a list with Lena on his own; joining must not change his list.
+  const shared = await call(api.share, { action: "invite", listId: "K2" }, { token: pavel });
+  await call(api.share, { action: "join", token: new URL(shared.body.link).searchParams.get("invite") }, { token: lena });
+
+  const { link } = (await family({ action: "invite" }, pavel)).body;
+  assert.equal((await family({ action: "join", token: tokenOf(link), keepPersonal: true }, lena)).status, 200);
+
+  // Lena's app sends its older copy without the flag: the server's newer one wins.
+  const lenaView = await call(api.sync, { lists: [list("K1", "Ленины старые", old)], since: 0 }, { token: lena });
+  assert.equal(lenaView.body.lists.find((entry) => entry.id === "K1").personal, true);
+  assert.equal(lenaView.body.lists.find((entry) => entry.id === "K2").personal, undefined);
+  // Pavel, now in her family, does not see her old list.
+  const pavelView = await call(api.sync, { lists: [], since: 0 }, { token: pavel });
+  assert.deepEqual(pavelView.body.lists.map((entry) => entry.id), ["K2"]);
+});
+
 test("leaving a family takes the access away on both sides", { skip }, async () => {
   const vera = (await register("vera-f@example.com")).token;
   const gleb = (await register("gleb-f@example.com")).token;

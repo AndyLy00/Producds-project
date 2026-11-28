@@ -1,8 +1,9 @@
 // Family: who is in it, inviting people, leaving; and agreeing to join from an invitation.
-import { CopyIcon, Cross2Icon, EnvelopeClosedIcon, ExitIcon, HomeIcon, Link2Icon, PersonIcon, Share1Icon } from "@radix-ui/react-icons";
+import { CheckIcon, CopyIcon, Cross2Icon, EnvelopeClosedIcon, ExitIcon, HomeIcon, Link2Icon, LockClosedIcon, PersonIcon, Share1Icon } from "@radix-ui/react-icons";
 import { useState } from "react";
 import { KeyboardInput } from "../../mobile";
 import { shareText } from "../../device";
+import { alive } from "../../model";
 import { Field, FormError, SheetClose, type SheetProps } from "../ui";
 import { t } from "../../i18n";
 
@@ -76,6 +77,15 @@ export function FamilySheet({ app }: SheetProps<"family">) {
 
 export function FamilyJoinSheet({ app, sheet }: SheetProps<"family-join">) {
   const { preview } = app.familyState;
+  // The user's own lists (not those others shared with them): kept personal unless they choose.
+  const own = alive(app.data.lists).filter((list) => { const sharing = app.data.sharing[list.id]; return !sharing || sharing.owner; }).length;
+  const [keepPersonal, setKeepPersonal] = useState(true);
+  const choice = (value: boolean, title: string, detail: string) => (
+    <button type="button" role="radio" aria-checked={keepPersonal === value} className={`setting-row action-row join-choice ${keepPersonal === value ? "action-current" : ""}`} onClick={() => setKeepPersonal(value)}>
+      <span className="setting-icon">{keepPersonal === value ? <CheckIcon /> : value ? <LockClosedIcon /> : <HomeIcon />}</span>
+      <span><b>{title}</b><small>{detail}</small></span>
+    </button>
+  );
   return (
     <div className="sheet-form">
       <SheetClose app={app} />
@@ -83,10 +93,17 @@ export function FamilyJoinSheet({ app, sheet }: SheetProps<"family-join">) {
         <span className="setting-icon"><HomeIcon /></span>
         <p>{preview?.from ? <><b>{preview.from}</b> {t("приглашает вас в семью.")}</> : t("Вас приглашают в семью.")}{preview && preview.members > 1 ? t(" Сейчас в ней {members} чел.", { members: preview.members }) : ""}</p>
       </div>
-      <p className="sheet-text">{t("В семье все списки общие: ваши списки увидят все в семье, а вы — их списки. Любой свой список можно потом сделать личным в меню «⋯».")}</p>
+      <p className="sheet-text">{t("В семье списки общие: вы увидите списки семьи, а новые списки по умолчанию увидит семья. Любой список можно сделать личным в меню «⋯».")}</p>
+      {own > 0 && !preview?.already && (
+        <section className="sheet-section" role="radiogroup" aria-label={t("Ваши списки")}>
+          <p className="settings-label">{t("ВАШИ СПИСКИ ({count})", { count: own })}</p>
+          {choice(true, t("Оставить личными"), t("Семья их не увидит. Они сохранятся, и любой можно потом открыть семье"))}
+          {choice(false, t("Сделать общими"), t("Семья сразу увидит все ваши списки"))}
+        </section>
+      )}
       <FormError app={app} />
       <div className="sheet-actions">
-        <button type="button" className="primary-button" disabled={app.busy || preview?.already} onClick={() => app.joinFamily(sheet.token)}>{preview?.already ? t("Вы уже в этой семье") : app.busy ? t("Подождите…") : t("Присоединиться")}</button>
+        <button type="button" className="primary-button" disabled={app.busy || preview?.already} onClick={() => app.joinFamily(sheet.token, own > 0 && keepPersonal)}>{preview?.already ? t("Вы уже в этой семье") : app.busy ? t("Подождите…") : t("Присоединиться")}</button>
         <button type="button" className="text-action account-switch" onClick={app.closeSheet}>{t("Не сейчас")}</button>
       </div>
     </div>
