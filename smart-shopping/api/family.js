@@ -72,7 +72,16 @@ const actions = {
   async join(request, body, user, db) {
     const { family } = await validInvite(db, body.token);
     if (family.members.includes(user._id)) return json(200, { ok: true });
-    if (await familyOf(db, user)) throw new HttpError(409, "Вы уже в другой семье. Сначала выйдите из неё в настройках.");
+    const current = await familyOf(db, user);
+    // "Start a family and invite" makes a family of one before anyone joins, and a family is
+    // left with one member when the others go. The app shows no family then, so that family is
+    // dropped (with its invitations) instead of blocking the join; a family with others is kept.
+    if (current && current.members.length === 1) {
+      await db.collection("families").deleteOne({ _id: current._id, members: [user._id] });
+      await db.collection("invites").deleteMany({ familyId: current._id });
+    } else if (current) {
+      throw new HttpError(409, "Вы уже в другой семье. Сначала выйдите из неё в настройках.");
+    }
     // { keepPersonal: true }: the newcomer's own lists stay theirs alone. They are made personal
     // before the newcomer is in the family, so the family never sees them; the newer stamp makes
     // the change win when the app sends its copy (shared/merge.js). Lists that others shared

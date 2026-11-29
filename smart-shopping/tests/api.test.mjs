@@ -461,6 +461,17 @@ test("an account is in one family at a time, and the creator can take people out
   assert.equal((await family({ action: "join", token: tokenOf(elsewhere) }, two)).status, 200);
 });
 
+test("a family of one (made by 'start a family and invite', or left by everyone else) does not block joining another", { skip }, async () => {
+  const alone = (await register("alone-f@example.com")).token;
+  const host = (await register("host-f@example.com")).token;
+  const ownLink = (await family({ action: "invite" }, alone)).body.link;
+  assert.equal((await family({ action: "get" }, alone)).body.family.members.length, 1);
+  const hostLink = (await family({ action: "invite" }, host)).body.link;
+  assert.equal((await family({ action: "join", token: tokenOf(hostLink) }, alone)).status, 200);
+  assert.deepEqual((await family({ action: "get" }, alone)).body.family.members.map((member) => member.email).sort(), ["alone-f@example.com", "host-f@example.com"]);
+  assert.equal((await family({ action: "preview", token: tokenOf(ownLink) }, host)).status, 404, "the dropped family's links stop working");
+});
+
 test("a list made personal leaves the family's devices", { skip }, async () => {
   const dad = (await register("dad-f@example.com")).token;
   const kid = (await register("kid-f@example.com")).token;

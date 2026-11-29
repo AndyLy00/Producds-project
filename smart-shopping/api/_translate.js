@@ -8,7 +8,9 @@
 // again only after the author changes the recipe. A daily cap keeps the app within the free
 // quota; past it, the button says to try again tomorrow.
 //
-// Settings on Vercel: GEMINI_API_KEY (from Google AI Studio), optionally GEMINI_MODEL.
+// Settings on Vercel: GEMINI_API_KEY (from Google AI Studio), optionally GEMINI_MODEL. The default
+// is the "lite" model: it answers in about a second, while the full Flash model thinks for longer
+// than a person would wait (it did not answer in 45 seconds when tried).
 import { HttpError } from "./_lib.js";
 
 const NAMES = { ru: "Russian", en: "English", ro: "Romanian" };
@@ -40,7 +42,7 @@ const text = (value, max) => (typeof value === "string" ? value.trim().slice(0, 
 
 // Asks Gemini; anything it answers that does not fit the recipe is refused rather than shown.
 export async function translateRecipe(post, to) {
-  const model = process.env.GEMINI_MODEL || "gemini-flash-latest";
+  const model = process.env.GEMINI_MODEL || "gemini-flash-lite-latest";
   let response;
   try {
     response = await fetch(`${ENDPOINT}/${encodeURIComponent(model)}:generateContent`, {
