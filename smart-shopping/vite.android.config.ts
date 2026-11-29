@@ -40,8 +40,9 @@ function androidApp(): Plugin {
       }
     },
     async closeBundle() {
-      // The Android app link file (.well-known) and the privacy policy page only matter on the site.
-      const unused = outDir.endsWith("android") ? [...unusedInApp, ".well-known", "privacy.html"] : unusedInApp;
+      // The Android app link file (.well-known) and the site's own pages (privacy policy, feed rules,
+      // the moderators' admin page) only matter on the site.
+      const unused = outDir.endsWith("android") ? [...unusedInApp, ".well-known", "privacy.html", "rules.html", "admin.html"] : unusedInApp;
       await Promise.all(unused.map((path) => rm(`${outDir}/${path}`, { recursive: true, force: true })));
     },
   };

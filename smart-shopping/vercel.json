@@ -6,7 +6,9 @@
   "outputDirectory": "dist/web",
   "rewrites": [
     { "source": "/join", "destination": "/index.html" },
-    { "source": "/privacy", "destination": "/privacy.html" }
+    { "source": "/privacy", "destination": "/privacy.html" },
+    { "source": "/rules", "destination": "/rules.html" },
+    { "source": "/admin", "destination": "/admin.html" }
   ],
   "headers": [
     {

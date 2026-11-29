@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recipe feed rules — Korzina</title>
+  <meta name="description" content="The rules of the Korzina recipe feed: what can be published, how reports and moderation work. Russian, English, Romanian.">
+  <style>
+    :root {
+      --paper: #faf7ee;
+      --ink: #203f2b;
+      --muted: #6f7062;
+      --line: #e5dfcf;
+      --green: #2f603c;
+      --card: #fffdf8;
+      color-scheme: light dark;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --paper: #18241c; --ink: #f4f0e5; --muted: #a8ad9e; --line: #35483a; --green: #9ac58f; --card: #202f24; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    main { max-width: 720px; margin: 0 auto; padding: 40px 16px 64px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--green); font-weight: 800; text-decoration: none; }
+    .brand span { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 10px; background: var(--green); color: var(--paper); font-size: 16px; }
+    h1 { margin: 28px 0 4px; font-size: 30px; line-height: 1.2; }
+    .updated { margin: 0 0 28px; color: var(--muted); font-size: 14px; }
+    h2 { margin: 32px 0 8px; font-size: 19px; }
+    ul { padding-left: 22px; }
+    li { margin: 4px 0; }
+    .card { margin: 20px 0; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+    a { color: var(--green); }
+    .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .langs { display: flex; gap: 4px; }
+    .langs a { padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 14px; text-decoration: none; }
+    .langs a[aria-current="true"] { border-color: var(--green); color: var(--green); font-weight: 700; }
+    article { display: none; }
+    article.shown { display: block; }
+    footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="top">
+      <a class="brand" href="/"><span aria-hidden="true">K</span><b>Korzina</b></a>
+      <nav class="langs" aria-label="Language">
+        <a href="?lang=ru" data-lang="ru" lang="ru">Русский</a>
+        <a href="?lang=en" data-lang="en" lang="en">English</a>
+        <a href="?lang=ro" data-lang="ro" lang="ro">Română</a>
+      </nav>
+    </header>
+
+    <article lang="ru">
+    <h1>Правила ленты рецептов</h1>
+    <p class="updated">Действуют с 29 ноября 2026 года</p>
+    <div class="card">Лента — место, где делятся рецептами, которые сами готовили. Публикуя рецепт или комментарий, вы соглашаетесь с этими правилами.</div>
+
+    <h2>Можно</h2>
+    <ul>
+      <li>Публиковать свои рецепты: название, ингредиенты, шаги и фото блюда.</li>
+      <li>Оценивать рецепты 👍 и 👎 и писать в комментариях, как получилось, вопросы и советы.</li>
+    </ul>
+
+    <h2>Нельзя</h2>
+    <ul>
+      <li><b>Спам и реклама</b>: ссылки на магазины и сайты, продажа, повторяющиеся сообщения.</li>
+      <li><b>Оскорбления, травля и угрозы</b>, разжигание ненависти по любому признаку.</li>
+      <li><b>Опасные советы</b>: то, что может навредить здоровью (ядовитые растения и грибы, опасные способы готовки или хранения), алкоголь и запрещённые вещества для детей.</li>
+      <li><b>Непристойное</b>: сексуальные и шокирующие изображения и тексты.</li>
+      <li><b>Чужие личные данные</b>: телефоны, адреса, фото людей без их согласия. Не указывайте почту и телефон в имени и тексте.</li>
+      <li><b>Чужие рецепты и фото без права на них</b>: копирование из книг и сайтов с охраной авторских прав.</li>
+    </ul>
+
+    <h2>Жалобы и модерация</h2>
+    <ul>
+      <li>У каждого рецепта и комментария в меню «⋯» есть <b>«Пожаловаться»</b>. Модераторы проверяют жалобы.</li>
+      <li>После жалоб нескольких разных людей рецепт или комментарий скрывается, пока модератор не решит, вернуть его или удалить.</li>
+      <li>За нарушения модераторы удаляют рецепт или комментарий, а за серьёзные или повторные — блокируют автора: его публикации и комментарии пропадают из ленты.</li>
+      <li>Не хотите видеть чьи-то рецепты — <b>«Скрыть автора»</b> в меню «⋯». Вернуть скрытых можно в <b>Настройки → Лента рецептов → Скрытые авторы</b>.</li>
+    </ul>
+
+    <h2>Ваши публикации</h2>
+    <p>В ленте видно только выбранное вами имя, почта не показывается никому. Рецепт можно снять с публикации в любой момент. При удалении аккаунта удаляются все ваши рецепты в ленте, комментарии и оценки. Подробнее — в <a href="/privacy">политике конфиденциальности</a>.</p>
+
+    <footer><a href="/">Открыть «Корзину»</a></footer>
+    </article>
+
+    <article lang="en">
+    <h1>Recipe feed rules</h1>
+    <p class="updated">In effect from 29 November 2026</p>
+    <div class="card">The feed is a place to share recipes you have cooked yourself. By publishing a recipe or a comment you agree to these rules.</div>
+
+    <h2>Allowed</h2>
+    <ul>
+      <li>Publishing your own recipes: name, ingredients, steps and a photo of the dish.</li>
+      <li>Rating recipes with 👍 and 👎 and commenting on how it turned out, with questions and tips.</li>
+    </ul>
+
+    <h2>Not allowed</h2>
+    <ul>
+      <li><b>Spam and advertising</b>: links to shops and websites, selling, repeated messages.</li>
+      <li><b>Insults, harassment and threats</b>, hate of any kind.</li>
+      <li><b>Dangerous advice</b>: anything that can harm health (poisonous plants and mushrooms, unsafe cooking or storage), alcohol or illegal substances for children.</li>
+      <li><b>Indecent content</b>: sexual or shocking images and texts.</li>
+      <li><b>Other people's personal data</b>: phone numbers, addresses, photos of people without their consent. Do not put an email or phone number in your name or texts.</li>
+      <li><b>Recipes and photos you have no right to</b>: copies from copyrighted books and websites.</li>
+    </ul>
+
+    <h2>Reports and moderation</h2>
+    <ul>
+      <li>Every recipe and comment has <b>“Report”</b> in its “⋯” menu. Moderators review reports.</li>
+      <li>After reports from several different people a recipe or comment is hidden until a moderator decides to restore or remove it.</li>
+      <li>For breaking the rules moderators remove the recipe or comment; for serious or repeated violations they block the author, whose posts and comments then disappear from the feed.</li>
+      <li>Do not want to see someone's recipes? Use <b>“Hide the author”</b> in the “⋯” menu. Hidden authors can be shown again in <b>Settings → Recipe feed → Hidden authors</b>.</li>
+    </ul>
+
+    <h2>Your posts</h2>
+    <p>The feed only shows the name you chose; your email is never shown to anyone. You can unpublish a recipe at any time. Deleting your account deletes all your recipes in the feed, your comments and votes. More in the <a href="/privacy">privacy policy</a>.</p>
+
+    <footer><a href="/">Open Korzina</a></footer>
+    </article>
+
+    <article lang="ro">
+    <h1>Regulile fluxului de rețete</h1>
+    <p class="updated">În vigoare din 29 noiembrie 2026</p>
+    <div class="card">Fluxul este locul unde împărtășiți rețete pe care le-ați gătit chiar dumneavoastră. Publicând o rețetă sau un comentariu, acceptați aceste reguli.</div>
+
+    <h2>Este permis</h2>
+    <ul>
+      <li>Să publicați rețetele dvs.: denumirea, ingredientele, pașii și o fotografie a preparatului.</li>
+      <li>Să evaluați rețetele cu 👍 și 👎 și să scrieți în comentarii cum v-a ieșit, întrebări și sfaturi.</li>
+    </ul>
+
+    <h2>Nu este permis</h2>
+    <ul>
+      <li><b>Spam și reclamă</b>: linkuri către magazine și site-uri, vânzări, mesaje repetate.</li>
+      <li><b>Insulte, hărțuire și amenințări</b>, ura de orice fel.</li>
+      <li><b>Sfaturi periculoase</b>: tot ce poate dăuna sănătății (plante și ciuperci otrăvitoare, metode nesigure de gătit sau păstrare), alcool sau substanțe interzise pentru copii.</li>
+      <li><b>Conținut indecent</b>: imagini și texte sexuale sau șocante.</li>
+      <li><b>Datele personale ale altora</b>: telefoane, adrese, fotografii ale oamenilor fără acordul lor. Nu puneți e-mailul sau telefonul în nume ori în texte.</li>
+      <li><b>Rețete și fotografii la care nu aveți dreptul</b>: copii din cărți și site-uri protejate de drepturi de autor.</li>
+    </ul>
+
+    <h2>Raportări și moderare</h2>
+    <ul>
+      <li>Fiecare rețetă și comentariu are <b>„Raportați”</b> în meniul „⋯”. Moderatorii verifică raportările.</li>
+      <li>După raportări de la mai multe persoane diferite, rețeta sau comentariul se ascunde până când un moderator decide să le readucă sau să le șteargă.</li>
+      <li>Pentru încălcări moderatorii șterg rețeta sau comentariul, iar pentru încălcări grave sau repetate blochează autorul: publicările și comentariile lui dispar din flux.</li>
+      <li>Nu vreți să vedeți rețetele cuiva? Folosiți <b>„Ascundeți autorul”</b> din meniul „⋯”. Autorii ascunși pot fi arătați din nou în <b>Setări → Flux de rețete → Autori ascunși</b>.</li>
+    </ul>
+
+    <h2>Publicările dvs.</h2>
+    <p>În flux se vede doar numele ales de dvs.; e-mailul nu este arătat nimănui. Puteți retrage o rețetă oricând. La ștergerea contului se șterg toate rețetele dvs. din flux, comentariile și evaluările. Detalii în <a href="/privacy">politica de confidențialitate</a>.</p>
+
+    <footer><a href="/">Deschideți Korzina</a></footer>
+    </article>
+  </main>
+  <script>
+    // Language: ?lang=…, otherwise the browser's; Russian, English or Romanian.
+    (function () {
+      var wanted = new URLSearchParams(location.search).get("lang");
+      var browser = (navigator.languages || [navigator.language || ""]).map(function (tag) { return tag.toLowerCase().split("-")[0]; });
+      var lang = ["ru", "en", "ro"].indexOf(wanted) >= 0 ? wanted
+        : browser.find(function (tag) { return ["ru", "be", "uk", "kk", "ro", "mo", "en"].indexOf(tag) >= 0; }) || "en";
+      lang = { be: "ru", uk: "ru", kk: "ru", mo: "ro" }[lang] || lang;
+      document.documentElement.lang = lang;
+      document.querySelector('article[lang="' + lang + '"]').classList.add("shown");
+      document.querySelectorAll(".langs a").forEach(function (link) { if (link.dataset.lang === lang) link.setAttribute("aria-current", "true"); });
+      document.title = { ru: "Правила ленты рецептов — Корзина", en: "Recipe feed rules — Korzina", ro: "Regulile fluxului de rețete — Korzina" }[lang];
+      if (lang === "ru") document.querySelector(".brand b").textContent = "Корзина";
+    })();
+  </script>
+</body>
+</html>

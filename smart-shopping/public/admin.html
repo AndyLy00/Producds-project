@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Модерация · Корзина</title>
+<!--
+  Moderation of the recipe feed (api/admin.js), made for a computer screen.
+  It uses the session of the app on this same site: sign in to the app at the site's address
+  first, then open /admin. Only accounts listed in ADMIN_EMAILS on Vercel get in.
+  Everything people wrote is put on the page as text (textContent), never as HTML.
+-->
+<style>
+  :root {
+    --paper: #faf7ee; --paper-deep: #f1ead8; --ink: #203f2b; --muted: #858675; --line: #e5dfcf;
+    --green: #2f603c; --green-soft: #e7ecdf; --tomato: #d34d36; --white: #fffdf8; --amber: #b7791f;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #18241c; --paper-deep: #27382b; --ink: #f4f0e5; --muted: #a8ad9e; --line: #35483a;
+      --green: #9ac58f; --green-soft: #283b2c; --tomato: #ed755d; --white: #202f24; --amber: #e0b25a;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 14px; height: 60px; padding: 0 24px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--paper) 94%, transparent); backdrop-filter: blur(10px); }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 780; font-size: 17px; letter-spacing: -0.3px; }
+  .brand img { width: 30px; height: 30px; border-radius: 9px; }
+  .brand small { color: var(--muted); font-weight: 600; font-size: 13px; }
+  .who { margin-left: auto; color: var(--muted); font-size: 13px; }
+  .layout { display: grid; grid-template-columns: 220px minmax(320px, 440px) 1fr; min-height: calc(100vh - 60px); }
+  nav { padding: 18px 12px; border-right: 1px solid var(--line); }
+  nav button { display: flex; width: 100%; align-items: center; justify-content: space-between; margin-bottom: 4px; padding: 10px 12px; border: 0; border-radius: 11px; background: transparent; font-weight: 650; text-align: left; }
+  nav button:hover { background: var(--green-soft); }
+  nav button.on { background: var(--green); color: var(--white); }
+  nav .count { min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--tomato); color: #fff; font-size: 11px; text-align: center; }
+  nav .hint { margin: 18px 6px 0; color: var(--muted); font-size: 12px; }
+  .list { border-right: 1px solid var(--line); overflow: auto; max-height: calc(100vh - 60px); }
+  .tools { position: sticky; top: 0; z-index: 1; display: flex; gap: 8px; padding: 14px; border-bottom: 1px solid var(--line); background: var(--paper); }
+  .tools input, .tools select { height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--white); }
+  .tools input { flex: 1; min-width: 0; }
+  .item { display: flex; width: 100%; gap: 12px; padding: 12px 14px; border: 0; border-bottom: 1px solid var(--line); background: transparent; text-align: left; }
+  .item:hover { background: var(--green-soft); }
+  .item.on { background: var(--paper-deep); box-shadow: inset 3px 0 0 var(--green); }
+  .thumb { width: 54px; height: 54px; flex: none; border-radius: 12px; object-fit: cover; background: var(--paper-deep); }
+  .thumb.text { display: grid; place-items: center; color: var(--muted); font-size: 20px; }
+  .item b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 320px; }
+  .item small { color: var(--muted); font-size: 12px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+  .tag { padding: 1px 8px; border-radius: 999px; background: var(--green-soft); color: var(--green); font-size: 11px; font-weight: 700; }
+  .tag.bad { background: color-mix(in srgb, var(--tomato) 15%, transparent); color: var(--tomato); }
+  .tag.warn { background: color-mix(in srgb, var(--amber) 18%, transparent); color: var(--amber); }
+  .detail { padding: 24px 32px; overflow: auto; max-height: calc(100vh - 60px); }
+  .detail h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: -0.8px; line-height: 1.15; }
+  .detail .meta { margin: 0 0 16px; color: var(--muted); }
+  .detail img.photo { display: block; width: 100%; max-width: 560px; max-height: 340px; margin-bottom: 18px; border-radius: 18px; object-fit: cover; }
+  .detail h2 { margin: 22px 0 8px; font-size: 15px; }
+  .detail ul, .detail ol { margin: 0; padding-left: 20px; }
+  .detail li { margin: 3px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .quote { max-width: 640px; padding: 14px 16px; border-radius: 14px; background: var(--paper-deep); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .actions { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px; margin: -24px -32px 18px; padding: 14px 32px; border-bottom: 1px solid var(--line); background: var(--paper); }
+  .btn { height: 38px; padding: 0 16px; border: 1px solid var(--line); border-radius: 11px; background: var(--white); font-weight: 700; }
+  .btn.green { border-color: var(--green); background: var(--green); color: var(--white); }
+  .btn.red { border-color: var(--tomato); color: var(--tomato); }
+  .btn.red.sure { background: var(--tomato); color: #fff; }
+  .btn:disabled { opacity: 0.5; cursor: default; }
+  .empty { padding: 60px 24px; color: var(--muted); text-align: center; }
+  .notice { max-width: 560px; margin: 80px auto; padding: 28px; border: 1px solid var(--line); border-radius: 20px; background: var(--white); }
+  .notice h1 { margin-top: 0; font-size: 22px; }
+  .notice a { color: var(--green); font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-size: 13px; }
+  th { color: var(--muted); font-size: 12px; font-weight: 700; }
+  .error { margin: 12px 14px; padding: 10px 12px; border-radius: 11px; background: color-mix(in srgb, var(--tomato) 13%, transparent); color: var(--tomato); }
+  .toast { position: fixed; right: 24px; bottom: 24px; padding: 12px 16px; border-radius: 13px; background: var(--ink); color: var(--paper); font-weight: 650; box-shadow: 0 8px 30px rgb(0 0 0 / 0.2); }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    nav { display: flex; gap: 6px; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    nav button { width: auto; flex: none; }
+    nav .hint { display: none; }
+    .list, .detail { max-height: none; border-right: 0; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="/assets/app/icon-192.png" alt=""><span>Корзина</span><small>модерация ленты</small></div>
+  <div class="who" id="who"></div>
+</header>
+<div id="app"></div>
+<script>
+"use strict";
+const SESSION_KEY = "smart-shopping.account.v2";
+const REASONS = { spam: "Спам или реклама", abuse: "Оскорбления или травля", danger: "Опасный совет", adult: "Непристойное", other: "Другое" };
+const STATUS = { visible: "в ленте", hidden: "скрыт жалобами", removed: "удалён" };
+const ACTIONS = { restore: "вернул(а)", remove: "удалил(а)", ban: "заблокировал(а)", unban: "разблокировал(а)" };
+const state = { view: "queue", items: [], posts: [], log: [], selected: null, query: "", status: "", busy: false, error: "" };
+
+function token() {
+  try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null")?.token || null; } catch { return null; }
+}
+
+async function call(action, body = {}) {
+  const response = await fetch("/api/admin", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token()}`, "X-Lang": "ru" },
+    body: JSON.stringify({ action, ...body }),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw Object.assign(new Error(result.error || "Сервер не ответил"), { status: response.status });
+  return result;
+}
+
+// Builds elements; strings become text nodes, so nothing people wrote is read as HTML.
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (value === undefined || value === null || value === false) continue;
+    if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else if (key === "class") node.className = value;
+    else node.setAttribute(key, value === true ? "" : value);
+  }
+  for (const child of children.flat()) if (child !== null && child !== undefined && child !== false) node.append(child instanceof Node ? child : String(child));
+  return node;
+}
+
+const when = (time) => new Date(time).toLocaleString("ru", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const photoUrl = (id) => `/api/photo?id=${encodeURIComponent(id)}`;
+const authorLine = (author) => author ? `${author.name || "без имени"} · ${author.email}${author.banned ? " · заблокирован" : ""}` : "автор удалён";
+
+function toast(text) {
+  const node = el("div", { class: "toast", role: "status" }, text);
+  document.body.append(node);
+  setTimeout(() => node.remove(), 2600);
+}
+
+function notice(title, ...text) {
+  document.getElementById("app").replaceChildren(el("div", { class: "notice" }, el("h1", {}, title), ...text));
+}
+
+async function start() {
+  if (!token()) {
+    return notice("Войдите в приложение на этом сайте",
+      el("p", {}, "Админ-панель использует вход приложения «Корзина» на этом же адресе. Откройте ", el("a", { href: "/" }, "приложение"), ", войдите в аккаунт администратора и вернитесь на эту страницу."));
+  }
+  try {
+    const me = await call("me");
+    document.getElementById("who").textContent = me.email;
+  } catch (error) {
+    if (error.status === 403) {
+      return notice("Нет доступа",
+        el("p", {}, "Этот аккаунт не администратор. Администраторы задаются переменной ADMIN_EMAILS на Vercel (почты через запятую), а почта должна быть подтверждена."),
+        el("p", {}, el("a", { href: "/" }, "Открыть приложение"), " — чтобы войти в другой аккаунт."));
+    }
+    if (error.status === 401) return notice("Сессия истекла", el("p", {}, el("a", { href: "/" }, "Войдите в приложение"), " заново и вернитесь сюда."));
+    return notice("Сервер не ответил", el("p", {}, error.message));
+  }
+  await load();
+}
+
+async function load() {
+  state.error = "";
+  try {
+    if (state.view === "queue") state.items = (await call("queue")).items;
+    if (state.view === "posts") state.posts = (await call("posts", { query: state.query, status: state.status || undefined })).posts;
+    if (state.view === "log") state.log = (await call("log")).entries;
+    if (state.view !== "log") {
+      const all = state.view === "queue" ? state.items : state.posts;
+      state.selected = all.find((entry) => state.selected && entry.id === state.selected.id && entry.kind === state.selected.kind) || all[0] || null;
+    }
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function decide(action, item) {
+  state.busy = true;
+  render();
+  try {
+    if (action === "ban" || action === "unban") await call(action, { authorId: item.authorId });
+    else await call(action, { kind: item.kind, id: item.id });
+    toast({ restore: "Возвращено в ленту", remove: "Удалено", ban: "Автор заблокирован", unban: "Автор разблокирован" }[action]);
+  } catch (error) {
+    toast(error.message);
+  }
+  state.busy = false;
+  await load();
+}
+
+// A destructive button asks once more by turning red, instead of a browser dialog.
+function sureButton(label, action, item) {
+  const button = el("button", { class: "btn red", disabled: state.busy }, label);
+  button.addEventListener("click", () => {
+    if (!button.classList.contains("sure")) {
+      button.classList.add("sure");
+      button.textContent = "Точно? Нажмите ещё раз";
+      setTimeout(() => { button.classList.remove("sure"); button.textContent = label; }, 3000);
+      return;
+    }
+    void decide(action, item);
+  });
+  return button;
+}
+
+function navigation() {
+  const tab = (view, label, count) => el("button", { class: state.view === view ? "on" : "", onclick: () => { state.view = view; state.selected = null; void load(); } }, label, count ? el("span", { class: "count" }, count) : null);
+  return el("nav", {},
+    tab("queue", "Жалобы", state.items.length),
+    tab("posts", "Публикации"),
+    tab("log", "Журнал"),
+    el("p", { class: "hint" }, "Три жалобы от разных людей скрывают рецепт или комментарий, пока вы не решите. «Вернуть» снимает жалобы, «Удалить» убирает навсегда, блокировка скрывает всё, что написал автор."));
+}
+
+function row(item) {
+  const isPost = item.kind === "post";
+  const reasons = (item.reasons || []).reduce((counts, reason) => ({ ...counts, [reason]: (counts[reason] || 0) + 1 }), {});
+  return el("button", { class: `item ${state.selected && state.selected.id === item.id ? "on" : ""}`, onclick: () => { state.selected = item; render(); } },
+    isPost && item.photo ? el("img", { class: "thumb", src: photoUrl(item.photo), alt: "" }) : el("span", { class: "thumb text" }, isPost ? "🍲" : "💬"),
+    el("span", {},
+      el("b", {}, isPost ? item.name : item.text),
+      el("small", {}, isPost ? authorLine(item.author) : `к рецепту «${item.postName}» · ${authorLine(item.author)}`),
+      el("span", { class: "tags" },
+        el("span", { class: `tag ${item.status === "visible" ? "" : item.status === "hidden" ? "warn" : "bad"}` }, STATUS[item.status] || item.status),
+        item.openReports ? el("span", { class: "tag bad" }, `жалоб: ${item.openReports}`) : null,
+        ...Object.entries(reasons).map(([reason, count]) => el("span", { class: "tag" }, `${REASONS[reason] || reason}${count > 1 ? ` ×${count}` : ""}`)),
+        isPost ? el("span", { class: "tag" }, `👍 ${item.likes} · 👎 ${item.dislikes} · 💬 ${item.comments}`) : null)));
+}
+
+function detail(item) {
+  if (!item) return el("section", { class: "detail" }, el("p", { class: "empty" }, state.view === "queue" ? "Жалоб нет — всё спокойно." : "Выберите публикацию слева."));
+  const banned = item.author && item.author.banned;
+  const actions = el("div", { class: "actions" },
+    item.status !== "visible" || item.openReports ? el("button", { class: "btn green", disabled: state.busy, onclick: () => decide("restore", item) }, item.status === "visible" ? "Оставить, жалобы снять" : "Вернуть в ленту") : null,
+    item.status !== "removed" ? sureButton("Удалить", "remove", item) : null,
+    item.author ? (banned ? el("button", { class: "btn", disabled: state.busy, onclick: () => decide("unban", item) }, "Разблокировать автора") : sureButton("Заблокировать автора", "ban", item)) : null);
+  if (item.kind === "comment") {
+    return el("section", { class: "detail" }, actions,
+      el("h1", {}, "Комментарий"),
+      el("p", { class: "meta" }, `${authorLine(item.author)} · ${when(item.createdAt)} · к рецепту «${item.postName}»`),
+      el("div", { class: "quote" }, item.text));
+  }
+  return el("section", { class: "detail" }, actions,
+    item.photo ? el("img", { class: "photo", src: photoUrl(item.photo), alt: "" }) : null,
+    el("h1", {}, item.name),
+    el("p", { class: "meta" }, `${authorLine(item.author)} · ${when(item.createdAt)} · язык: ${item.lang} · ${STATUS[item.status] || item.status}`),
+    el("h2", {}, `Ингредиенты (${item.ingredients.length})`), el("ul", {}, item.ingredients.map((name) => el("li", {}, name))),
+    item.steps.length ? [el("h2", {}, "Шаги"), el("ol", {}, item.steps.map((text) => el("li", {}, text)))] : null);
+}
+
+function logView() {
+  return el("section", { class: "detail", style: "grid-column: 2 / -1" },
+    el("h1", {}, "Журнал модерации"),
+    el("p", { class: "meta" }, "Последние 200 решений."),
+    state.log.length ? el("table", {},
+      el("tr", {}, el("th", {}, "Когда"), el("th", {}, "Кто"), el("th", {}, "Что сделал"), el("th", {}, "С чем")),
+      state.log.map((entry) => el("tr", {},
+        el("td", {}, when(entry.at)), el("td", {}, entry.admin), el("td", {}, ACTIONS[entry.action] || entry.action),
+        el("td", {}, entry.target.kind ? `${entry.target.kind === "post" ? "рецепт" : "комментарий"} «${entry.target.name || ""}»` : `автора ${entry.target.email || ""}`)))) : el("p", { class: "empty" }, "Пока пусто."));
+}
+
+function render() {
+  const app = document.getElementById("app");
+  if (state.view === "log") return app.replaceChildren(el("div", { class: "layout" }, navigation(), logView()));
+  const entries = state.view === "queue" ? state.items : state.posts;
+  const tools = state.view === "posts" ? el("div", { class: "tools" },
+    el("input", { type: "search", placeholder: "Название или ингредиент", value: state.query, oninput: (event) => { state.query = event.target.value; }, onkeydown: (event) => { if (event.key === "Enter") void load(); } }),
+    el("select", { onchange: (event) => { state.status = event.target.value; void load(); } },
+      ["", "visible", "hidden", "removed"].map((value) => { const option = el("option", { value }, value ? STATUS[value] : "все"); option.selected = state.status === value; return option; })),
+    el("button", { class: "btn", onclick: () => load() }, "Найти")) : el("div", { class: "tools" }, el("button", { class: "btn", onclick: () => load() }, "Обновить"));
+  app.replaceChildren(el("div", { class: "layout" },
+    navigation(),
+    el("section", { class: "list" }, tools, state.error ? el("p", { class: "error" }, state.error) : null, entries.length ? entries.map(row) : el("p", { class: "empty" }, state.view === "queue" ? "Жалоб нет." : "Ничего не найдено.")),
+    detail(state.selected)));
+}
+
+void start();
+</script>
+</body>
+</html>
