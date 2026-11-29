@@ -7,8 +7,12 @@ import { language, t } from "./i18n";
 
 const DB_NAME = "smart-shopping-photos";
 const STORE = "photos";
-const MAX_SIDE = 1280;
-const QUALITY = 0.82;
+// A photo is shrunk to at most MAX_SIDE on its longer side and to at most TARGET_BYTES: the
+// quality goes down step by step, and if even the lowest one is too big, the picture gets smaller.
+const MAX_SIDE = 1080;
+const TARGET_BYTES = 160_000;
+const QUALITIES = [0.82, 0.72, 0.62, 0.52];
+const MIN_SIDE = 480;
 
 type StoredPhoto = { id: string; blob: Blob; uploaded: boolean };
 
@@ -38,21 +42,46 @@ async function decode(file: Blob): Promise<CanvasImageSource & { width: number; 
   }
 }
 
-// A JPEG no larger than MAX_SIDE on its longer side: a phone photo of several megabytes becomes
-// about 150–300 KB.
-export async function shrinkPhoto(file: Blob): Promise<Blob> {
-  const image = await decode(file);
-  const scale = Math.min(1, MAX_SIDE / Math.max(image.width, image.height));
+// The image drawn at the given longer side.
+function draw(image: CanvasImageSource & { width: number; height: number }, side: number) {
+  const scale = Math.min(1, side / Math.max(image.width, image.height));
   const canvas = document.createElement("canvas");
-  canvas.width = Math.round(image.width * scale);
-  canvas.height = Math.round(image.height * scale);
+  canvas.width = Math.max(1, Math.round(image.width * scale));
+  canvas.height = Math.max(1, Math.round(image.height * scale));
   const context = canvas.getContext("2d");
   if (!context) throw new Error(t("Не удалось обработать фото"));
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
-  if ("close" in image && typeof image.close === "function") image.close();
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", QUALITY));
-  if (!blob) throw new Error(t("Не удалось обработать фото"));
-  return blob;
+  return canvas;
+}
+
+// null when the browser cannot write this type: it then quietly gives a PNG instead.
+async function encode(canvas: HTMLCanvasElement, type: string, quality: number) {
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
+  return blob && blob.type === type ? blob : null;
+}
+
+// WebP where the browser can write it (Android's WebView can: about a third smaller than JPEG
+// of the same look), otherwise JPEG. A phone photo of several megabytes becomes 60–160 KB, so
+// photos take little room on the server.
+export async function shrinkPhoto(file: Blob): Promise<Blob> {
+  const image = await decode(file);
+  try {
+    const type = (await encode(draw(image, 16), "image/webp", 0.8)) ? "image/webp" : "image/jpeg";
+    let smallest: Blob | null = null;
+    for (let side = MAX_SIDE; side >= MIN_SIDE; side = Math.round(side * 0.75)) {
+      const canvas = draw(image, side);
+      for (const quality of QUALITIES) {
+        const blob = await encode(canvas, type, quality);
+        if (!blob) break;
+        if (blob.size <= TARGET_BYTES) return blob;
+        if (!smallest || blob.size < smallest.size) smallest = blob;
+      }
+    }
+    if (!smallest) throw new Error(t("Не удалось обработать фото"));
+    return smallest;
+  } finally {
+    if ("close" in image && typeof image.close === "function") image.close();
+  }
 }
 
 // --- Device storage ----------------------------------------------------------------------------
