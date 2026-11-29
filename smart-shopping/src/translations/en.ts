@@ -629,6 +629,7 @@ const en: Record<string, string> = {
   "Переводим…": "Translating…",
   "Переведено ИИ · показать оригинал": "Translated by AI · show the original",
   "Перевести": "Translate",
+  "Реклама": "Ad",
 };
 
 export default en;

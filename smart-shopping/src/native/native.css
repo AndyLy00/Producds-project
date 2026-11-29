@@ -310,3 +310,11 @@ img {
 .update-dialog strong { font-size: 18px; }
 .update-dialog p { margin: 0 0 6px; color: var(--muted, #858675); font-size: 13px; line-height: 1.45; }
 .update-dialog .text-action { align-self: center; }
+
+/* With native ads in the feed (src/ads.ts) the feed scrolls only above the bottom navigation:
+   the ads are clipped to the scrolling area and so can never cover the navigation. */
+.native-scroll.feed-ads-scroll { bottom: calc(var(--mobile-safe-area-height, 0px) + 61px); }
+.native-scroll.feed-ads-scroll .bottom-spacer { height: 12px; }
+@media (max-height: 480px) {
+  .native-scroll.feed-ads-scroll { bottom: calc(var(--mobile-safe-area-height, 0px) + 46px); }
+}

@@ -76,6 +76,7 @@ jobs:
       - name: Build the web bundle and sync it into the Android project
         env:
           ADMOB_BANNER_ID: ${{ inputs.test_ads && vars.ADMOB_BANNER_ID || '' }}
+          ADMOB_NATIVE_ID: ${{ inputs.test_ads && vars.ADMOB_NATIVE_ID || '' }}
         run: npm run build:android
 
       # Every build must be signed with the same key, or Android refuses to install it over
@@ -116,6 +117,7 @@ jobs:
         env:
           APP_STORE: play
           ADMOB_BANNER_ID: ${{ vars.ADMOB_BANNER_ID }}
+          ADMOB_NATIVE_ID: ${{ vars.ADMOB_NATIVE_ID }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |

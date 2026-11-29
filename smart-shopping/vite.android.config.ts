@@ -56,6 +56,7 @@ export default defineConfig({
     __APP_STORE__: JSON.stringify(process.env.APP_STORE ?? "github"),
     // AdMob banner (src/ads.ts); without an ad unit id there are no ads.
     __ADMOB_BANNER_ID__: JSON.stringify(process.env.ADMOB_BANNER_ID ?? ""),
+    __ADMOB_NATIVE_ID__: JSON.stringify(process.env.ADMOB_NATIVE_ID ?? ""),
     __ADMOB_TESTING__: JSON.stringify(process.env.ADMOB_TESTING === "1"),
     // Push notifications (src/push.ts): only builds with the Firebase project's google-services.json.
     __PUSH_ENABLED__: JSON.stringify(process.env.PUSH_ENABLED === "1"),

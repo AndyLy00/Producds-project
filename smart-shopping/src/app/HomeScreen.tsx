@@ -2,7 +2,7 @@
 // History is not in the navigation: it opens from the lists.
 import { ArchiveIcon, ArrowLeftIcon, BackpackIcon, ChatBubbleIcon, BellIcon, CalendarIcon, ChevronRightIcon, ClockIcon, Cross2Icon, DotsHorizontalIcon, GearIcon, HomeIcon, PlayIcon, PlusIcon, ReaderIcon, StackIcon, StarFilledIcon, StarIcon, UpdateIcon } from "@radix-ui/react-icons";
 import type { CSSProperties } from "react";
-import { useAdBanner } from "../ads";
+import { feedAdsEnabled, useAdBanner } from "../ads";
 import { MobileScroll } from "../mobile";
 import { alive, formatMinutes, formatRepeat, progress, stepsOf, toProduct, totalMinutes } from "../model";
 import { FeedTab } from "./FeedTab";
@@ -103,11 +103,13 @@ function HistoryTab({ app }: { app: ShoppingApp }) {
 
 export function HomeScreen({ app }: { app: ShoppingApp }) {
   const { tab, setTab } = app;
-  // The Android app's ad banner sits above the navigation; a sheet hides it (src/ads.ts).
-  const adHeight = useAdBanner(app.sheet === null);
+  // The Android app's ad banner sits above the navigation; a sheet hides it (src/ads.ts). The feed
+  // shows native ads among its recipes instead, where they are on.
+  const nativeFeedAds = tab === "feed" && feedAdsEnabled;
+  const adHeight = useAdBanner(app.sheet === null && !nativeFeedAds);
   return (
     <>
-      <MobileScroll className="app-screen">
+      <MobileScroll className={`app-screen ${nativeFeedAds ? "feed-ads-scroll" : ""}`}>
         <main className="home-screen screen-content" style={{ "--ad-height": `${adHeight}px` } as CSSProperties}>
           <header className="brand-header">
             <div className="brand-home"><span className="brand-mark" aria-hidden="true"><BackpackIcon /></span><span>{t("Корзина")}</span></div>

@@ -629,6 +629,7 @@ const ro: Record<string, string> = {
   "Переводим…": "Se traduce…",
   "Переведено ИИ · показать оригинал": "Tradus de AI · arată originalul",
   "Перевести": "Traduceți",
+  "Реклама": "Reclamă",
 };
 
 export default ro;

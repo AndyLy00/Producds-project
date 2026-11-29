@@ -14,11 +14,17 @@ import { Capacitor } from "@capacitor/core";
 import { useEffect, useState } from "react";
 
 declare const __ADMOB_BANNER_ID__: string;
+declare const __ADMOB_NATIVE_ID__: string;
 declare const __ADMOB_TESTING__: boolean;
 
 const bannerId = typeof __ADMOB_BANNER_ID__ === "string" ? __ADMOB_BANNER_ID__ : "";
 const testing = typeof __ADMOB_TESTING__ === "boolean" ? __ADMOB_TESTING__ : false;
 export const adsEnabled = Boolean(bannerId) && Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
+// Native ads among the recipes of the feed (ADMOB_NATIVE_ID, a "Native advanced" ad unit). Where
+// they are on, the feed tab shows them instead of the banner, so there is never more than one kind.
+// A test build (ADMOB_TESTING=1) shows Google's test native ads even without an ad unit.
+const nativeId = typeof __ADMOB_NATIVE_ID__ === "string" ? __ADMOB_NATIVE_ID__ : "";
+export const feedAdsEnabled = adsEnabled && (Boolean(nativeId) || testing);
 
 type AdMobModule = typeof import("@capacitor-community/admob");
 
@@ -114,4 +120,55 @@ export function useAdPrivacyOptions() {
     required: adsEnabled && privacyOptionsRequired,
     open: () => void import("@capacitor-community/admob").then(({ AdMob }) => AdMob.showPrivacyOptionsForm()).catch(() => undefined),
   };
+}
+
+// --- Native ads in the recipe feed ------------------------------------------------------------
+//
+// The plugin draws each ad natively over a placeholder in the page (FeedAdSlot) and follows it
+// while the feed scrolls, clipped to the scrolling area. It uses Google's small template, in the
+// app's colors. The feed is paused (its ads hidden) whenever a sheet or another screen covers it.
+
+type NativeFeed = import("@capacitor-community/admob").NativeAdFeed;
+
+const LIGHT = { backgroundColor: "#FFFDF8", borderColor: "#E5DFCF", headlineColor: "#203F2B", bodyColor: "#858675", callToActionBackgroundColor: "#2F603C", callToActionTextColor: "#FFFDF8" };
+const DARK = { backgroundColor: "#202F24", borderColor: "#35483A", headlineColor: "#F4F0E5", bodyColor: "#A8AD9E", callToActionBackgroundColor: "#9AC58F", callToActionTextColor: "#18241C" };
+const feeds = new Map<string, Promise<NativeFeed | null>>();
+
+function nativeFeed(dark: boolean) {
+  const feedId = dark ? "recipes-dark" : "recipes";
+  if (!feeds.has(feedId)) {
+    feeds.set(feedId, start().then(async (module) => {
+      if (!module) return null;
+      return module.NativeAdFeed.create({
+        feedId,
+        ...(nativeId ? { adId: nativeId } : {}),
+        isTesting: testing,
+        template: module.NativeAdTemplate.Small,
+        androidScrollSnapshot: true,
+        style: { ...(dark ? DARK : LIGHT), borderWidth: 1, cornerRadius: 19, headlineFontSize: 15, bodyFontSize: 12, callToActionFontSize: 13 },
+      });
+    }).catch((error) => {
+      console.warn("Native ads are not available", error);
+      return null;
+    }));
+  }
+  return feeds.get(feedId)!;
+}
+
+// The feed's native ads while `active`; null where there are none (the site, no ad unit, no consent).
+export function useFeedAds(active: boolean, dark: boolean) {
+  const [feed, setFeed] = useState<NativeFeed | null>(null);
+  useEffect(() => {
+    if (!feedAdsEnabled) return;
+    let cancelled = false;
+    void nativeFeed(dark).then((created) => { if (!cancelled) setFeed(created); });
+    return () => { cancelled = true; };
+  }, [dark]);
+  useEffect(() => {
+    if (!feed) return;
+    if (active) feed.resume();
+    else void feed.pause().catch(() => undefined);
+    return () => void feed.pause().catch(() => undefined);
+  }, [feed, active]);
+  return feed;
 }

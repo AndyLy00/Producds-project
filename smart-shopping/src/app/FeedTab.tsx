@@ -1,7 +1,9 @@
 // The recipe feed tab: search, collections, and the cards of published recipes
 // (state: src/app/useFeed.ts; server: api/feed.js).
 import { ChatBubbleIcon, HeartFilledIcon, MagnifyingGlassIcon, ReaderIcon } from "@radix-ui/react-icons";
+import { Fragment, useEffect, useRef } from "react";
 import { KeyboardInput } from "../mobile";
+import { useFeedAds } from "../ads";
 import { formatMinutes } from "../model";
 import { languages, t } from "../i18n";
 import { FEED_CATEGORIES, categoryName, type FeedFilter, type PostCard } from "./useFeed";
@@ -9,6 +11,22 @@ import { EmptyState, RecipePhoto, ThumbDownIcon, ThumbUpIcon } from "./ui";
 import type { ShoppingApp } from "./useShoppingApp";
 
 const FILTERS: FeedFilter[] = ["all", "quick", ...FEED_CATEGORIES];
+// An ad after the 6th recipe, then after every 8 more: few enough not to get in the way.
+const adAfter = (index: number) => index >= 5 && (index - 5) % 8 === 0;
+
+type NativeFeed = NonNullable<ReturnType<typeof useFeedAds>>;
+
+// The place a native ad is drawn over (src/ads.ts). Its size is fixed so the list never jumps.
+function FeedAdSlot({ ads, slotKey }: { ads: NativeFeed; slotKey: string }) {
+  const slot = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const element = slot.current;
+    if (!element) return;
+    ads.attach(slotKey, element);
+    return () => ads.detach(element);
+  }, [ads, slotKey]);
+  return <div className="feed-ad"><small>{t("Реклама")}</small><div className="feed-ad-slot" ref={slot} /></div>;
+}
 
 // "Анна · 25 мин · 6 продуктов"
 export function postMeta(post: PostCard) {
@@ -43,6 +61,8 @@ function FeedCard({ app, post }: { app: ShoppingApp; post: PostCard }) {
 
 export function FeedTab({ app }: { app: ShoppingApp }) {
   const { feed, keyboard } = app;
+  // Native ads on the Android app only, and only while nothing covers the feed.
+  const ads = useFeedAds(app.sheet === null, app.data.settings.darkMode);
   const searching = feed.query.trim() !== "" || feed.filter !== "all";
   return <>
     <section className="welcome-block compact-welcome feed-welcome">
@@ -76,7 +96,12 @@ export function FeedTab({ app }: { app: ShoppingApp }) {
       <div className="empty-state"><h3>{t("Не удалось загрузить ленту")}</h3><p>{feed.error}</p><button className="primary-button" onClick={feed.refresh}>{t("Повторить")}</button></div>
     ) : feed.posts.length ? (
       <div className="feed-list">
-        {feed.posts.map((post) => <FeedCard key={post.id} app={app} post={post} />)}
+        {feed.posts.map((post, index) => (
+          <Fragment key={post.id}>
+            <FeedCard app={app} post={post} />
+            {ads && adAfter(index) && <FeedAdSlot ads={ads} slotKey={`ad-${index}`} />}
+          </Fragment>
+        ))}
         {feed.more && <button className="secondary-button feed-more" disabled={feed.loading} onClick={feed.loadMore}>{feed.loading ? t("Загружаем…") : t("Показать ещё")}</button>}
       </div>
     ) : feed.loading ? (

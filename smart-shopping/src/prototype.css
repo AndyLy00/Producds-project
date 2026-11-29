@@ -797,3 +797,8 @@
 .translate-button { display: inline-flex; align-items: center; gap: 6px; margin: -4px 0 12px; padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--white); color: var(--green); font-size: 12px; font-weight: 700; }
 .translate-button svg { width: 14px; height: 14px; }
 .translate-button:disabled { opacity: 0.6; }
+
+/* A native ad among the feed's recipes (src/app/FeedTab.tsx); Google draws it over the slot. */
+.feed-ad { display: flex; flex-direction: column; gap: 5px; }
+.feed-ad small { align-self: flex-start; padding: 1px 8px; border-radius: 999px; background: var(--paper-deep); color: var(--muted); font-size: 10px; font-weight: 700; }
+.feed-ad-slot { height: 132px; border-radius: 19px; background: var(--paper-deep); }
