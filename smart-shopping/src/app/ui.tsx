@@ -66,7 +66,9 @@ export function RecipePhoto({ id, className, fallback = null }: { id?: string; c
   const source = usePhoto(id);
   const [failed, setFailed] = useState<string | null>(null);
   if (!source || failed === source) return <>{fallback}</>;
-  return <img className={className} src={source} alt="" onError={() => setFailed(source)} />;
+  // Off-screen photos (further down the feed) wait until they are scrolled to, and are decoded
+  // off the main thread so scrolling stays smooth.
+  return <img className={className} src={source} alt="" loading="lazy" decoding="async" onError={() => setFailed(source)} />;
 }
 
 // While a field has focus the sheet is taller (src/native/index.tsx); a tap that took the focus
