@@ -5,6 +5,7 @@ import { App as CapacitorApp } from "@capacitor/app";
 import { Capacitor, SystemBars, SystemBarsStyle } from "@capacitor/core";
 import Prototype from "../Prototype";
 import { AppLoginPage } from "./app-login";
+import { language, loadLanguage } from "../i18n";
 import { KeyboardProvider } from "./index";
 import { UpdateBanner } from "./update";
 import "../prototype.css";
@@ -60,7 +61,8 @@ if (Capacitor.isNativePlatform()) {
 // The site page that the Android app opens in the browser to sign in with Google.
 const appLogin = new URLSearchParams(window.location.search).get("app-login");
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
+// The translation of the app's language is loaded before the first screen (src/i18n.ts).
+const start = () => ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     {appLogin ? (
       <AppLoginPage challenge={appLogin} />
@@ -74,3 +76,4 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     )}
   </React.StrictMode>,
 );
+void loadLanguage(language()).then(start, start);

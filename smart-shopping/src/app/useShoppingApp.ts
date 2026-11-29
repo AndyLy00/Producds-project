@@ -46,7 +46,7 @@ import { moveItem } from "../sortable";
 import { useFeed } from "./useFeed";
 import { at, blankProduct, errorText, inviteFromAddress, toLocalInput, type AccountStep, type Invite, type RecipeForm, type Sheet, type Tab, type Toast } from "./types";
 import { useTimers } from "./useTimers";
-import { language, setLanguage, t, type Language } from "../i18n";
+import { language, languageReady, loadLanguage, setLanguage, t, type Language } from "../i18n";
 
 export type ShoppingApp = ReturnType<typeof useShoppingApp>;
 
@@ -148,6 +148,13 @@ export function useShoppingApp() {
   useEffect(() => {
     document.title = t("Корзина — список покупок");
   }, [lang]);
+
+  // The Android app and the site load the translation before starting (src/native/main.tsx); the
+  // browser prototype starts at once and redraws when it arrives.
+  const [, setTranslationLoaded] = useState(languageReady());
+  useEffect(() => {
+    if (!languageReady()) void loadLanguage(language()).then(() => setTranslationLoaded(true));
+  }, []);
 
   // The root classes color what lies outside the app (sheets, system bars: src/native/main.tsx).
   const oled = data.settings.darkMode && data.settings.oled === true;
@@ -890,10 +897,13 @@ export function useShoppingApp() {
     notify(t("Вы вышли из аккаунта"));
   }
 
+  // The new language's translation is loaded first, so the screen never shows half of each.
   function changeLanguage(next: Language) {
-    setLanguage(next);
-    setLang(next);
-    closeSheet();
+    void loadLanguage(next).then(() => {
+      setLanguage(next);
+      setLang(next);
+      closeSheet();
+    }, () => notify(t("Нет связи с сервером. Проверьте интернет.")));
   }
 
   // --- Family ------------------------------------------------------------------------------------

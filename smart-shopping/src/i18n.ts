@@ -8,8 +8,9 @@
 // Data is never translated where it is stored: default categories and units stay in Russian in
 // the lists (so lists shared between people with different languages keep working) and are only
 // translated when shown.
-import en from "./translations/en.ts";
-import ro from "./translations/ro.ts";
+//
+// Each translation is loaded only when its language is used (loadLanguage): together they are
+// about 190 KB of code, and a person needs at most one of them.
 
 export type Language = "ru" | "en" | "ro";
 export const languages: { id: Language; name: string }[] = [
@@ -19,7 +20,18 @@ export const languages: { id: Language; name: string }[] = [
 ];
 
 const STORAGE_KEY = "smart-shopping.language";
-const dictionaries: Record<Language, Record<string, string>> = { ru: {}, en, ro };
+const dictionaries: Partial<Record<Language, Record<string, string>>> = { ru: {} };
+const loaders: Record<Exclude<Language, "ru">, () => Promise<{ default: Record<string, string> }>> = {
+  en: () => import("./translations/en.ts"),
+  ro: () => import("./translations/ro.ts"),
+};
+
+// Loads a language's translation once; until it is there, t() shows the Russian text.
+export async function loadLanguage(lang: Language) {
+  if (dictionaries[lang]) return;
+  if (lang === "ru") return;
+  dictionaries[lang] = (await loaders[lang]()).default;
+}
 const locales: Record<Language, string> = { ru: "ru-RU", en: "en-GB", ro: "ro-RO" };
 
 function detect(): Language {
@@ -45,6 +57,11 @@ export function language() {
   return current;
 }
 
+// Whether the current language's translation is loaded (the app waits for it before showing).
+export function languageReady() {
+  return Boolean(dictionaries[current]);
+}
+
 // The locale for dates and numbers: "ru-RU", "en-GB" or "ro-RO".
 export function locale() {
   return locales[current];
@@ -63,6 +80,6 @@ export function setLanguage(next: Language) {
 if (typeof document !== "undefined") document.documentElement.lang = current;
 
 export function t(source: string, params?: Record<string, string | number>) {
-  const text = dictionaries[current][source] ?? source;
+  const text = dictionaries[current]?.[source] ?? source;
   return params ? text.replace(/\{(\w+)\}/g, (match, name: string) => (name in params ? String(params[name]) : match)) : text;
 }
