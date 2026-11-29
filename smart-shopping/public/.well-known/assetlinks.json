@@ -4,7 +4,12 @@
     "target": {
       "namespace": "android_app",
       "package_name": "io.github.andyly00.korzina",
-      "sha256_cert_fingerprints": ["80:83:AA:24:96:1D:6C:42:7A:EA:6D:41:EF:13:74:4C:E5:C6:7E:A1:D4:4B:32:25:3C:E3:E8:30:45:03:0E:AC"]
+      "sha256_cert_fingerprints": [
+        "80:83:AA:24:96:1D:6C:42:7A:EA:6D:41:EF:13:74:4C:E5:C6:7E:A1:D4:4B:32:25:3C:E3:E8:30:45:03:0E:AC",
+        "51:11:FD:46:F7:81:34:DB:0A:D2:98:08:84:C1:E3:2F:73:91:43:92:86:B5:0A:E7:82:2B:BA:30:AE:62:AE:3A",
+        "39:FE:15:5A:F1:19:6D:1F:49:14:0F:0D:FD:E2:03:D6:50:6B:75:67:72:1D:E1:8D:E7:BB:77:D8:FA:DB:53:E2",
+        "58:B6:16:03:59:22:D2:FA:41:4E:17:DE:8F:6B:5B:76:CB:9D:6A:E7:B5:16:7D:88:91:75:87:14:CD:5F:B2:BD"
+      ]
     }
   }
 ]
