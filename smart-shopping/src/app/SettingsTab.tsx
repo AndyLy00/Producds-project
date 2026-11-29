@@ -1,5 +1,5 @@
 // Settings: theme, account, stores and own categories.
-import { BookmarkIcon, ChevronRightIcon, EyeOpenIcon, GlobeIcon, HomeIcon, EnvelopeClosedIcon, ExitIcon, LockClosedIcon, MixIcon, MoonIcon, PersonIcon, PlusIcon, ShadowIcon, SunIcon, TrashIcon } from "@radix-ui/react-icons";
+import { BookmarkIcon, ChevronRightIcon, EyeNoneIcon, EyeOpenIcon, GlobeIcon, IdCardIcon, HomeIcon, EnvelopeClosedIcon, ExitIcon, LockClosedIcon, MixIcon, MoonIcon, PersonIcon, PlusIcon, ShadowIcon, SunIcon, TrashIcon } from "@radix-ui/react-icons";
 import { API_ORIGIN } from "../api-origin";
 import { useAdPrivacyOptions } from "../ads";
 import { alive } from "../model";
@@ -37,6 +37,15 @@ export function SettingsTab({ app }: { app: ShoppingApp }) {
       <button className="setting-row" onClick={app.openFamily}><span className="setting-icon"><HomeIcon /></span><span><b>{cloud.family && cloud.family.members.length > 1 ? t("Семья · {length} чел.", { length: cloud.family.members.length }) : t("Семья")}</b><small>{cloud.family && cloud.family.members.length > 1 ? cloud.family.members.filter((member) => !member.you).map((member) => member.email).join(", ") : t("Пригласите близких и ведите списки вместе")}</small></span><ChevronRightIcon /></button>
     </section>
 
+    {cloud.email && (
+      <section className="settings-group"><p className="settings-label">{t("ЛЕНТА РЕЦЕПТОВ")}</p>
+        <div className="settings-stack">
+          <button className="setting-row" onClick={() => app.openSheet({ kind: "feed-profile" })}><span className="setting-icon"><IdCardIcon /></span><span><b>{app.feed.me?.name || t("Имя в ленте")}</b><small>{app.feed.me?.name ? t("Так вас видят в ленте. Почту никто не видит") : t("Нужно, чтобы публиковать и комментировать")}</small></span><ChevronRightIcon /></button>
+          <button className="setting-row" onClick={() => app.openSheet({ kind: "hidden-authors" })}><span className="setting-icon"><EyeNoneIcon /></span><span><b>{t("Скрытые авторы")}</b><small>{t("Их рецепты и комментарии вам не показываются")}</small></span><ChevronRightIcon /></button>
+        </div>
+      </section>
+    )}
+
     <section className="settings-group"><p className="settings-label">{t("МАГАЗИНЫ")}</p>
       <div className="settings-stack">
         {alive(data.stores).map((store) => <button className="setting-row" key={store.id} onClick={() => app.openStore(store)}><span className="setting-icon"><MixIcon /></span><span><b>{store.name}</b><small>{store.categoryOrder.slice(0, 3).map((name) => t(name)).join(" → ")}…</small></span><ChevronRightIcon /></button>)}
@@ -56,5 +65,6 @@ export function SettingsTab({ app }: { app: ShoppingApp }) {
 
     <div className="settings-note">{cloud.email ? t("Списки хранятся на этом устройстве и в вашем аккаунте. Без интернета приложение продолжает работать, изменения сохранятся при следующем подключении.") : t("Сейчас покупки сохраняются только на этом устройстве. Войдите в аккаунт, чтобы они не потерялись и были доступны на других устройствах.")}</div>
     <a className="settings-link" href={`${API_ORIGIN}/privacy?lang=${app.lang}`} target="_blank" rel="noopener">{t("Политика конфиденциальности")}</a>
+    <a className="settings-link" href={`${API_ORIGIN}/rules?lang=${app.lang}`} target="_blank" rel="noopener">{t("Правила ленты рецептов")}</a>
   </>;
 }

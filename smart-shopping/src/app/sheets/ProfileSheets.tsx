@@ -1,5 +1,5 @@
 // Sheets for what belongs to the account rather than to a list: recipes, stores, categories.
-import { CameraIcon, Cross2Icon, DragHandleDots2Icon, ImageIcon, PlayIcon, PlusIcon, TimerIcon, TrashIcon } from "@radix-ui/react-icons";
+import { CameraIcon, Cross2Icon, DragHandleDots2Icon, ImageIcon, PlayIcon, PlusIcon, StackIcon, TimerIcon, TrashIcon } from "@radix-ui/react-icons";
 import { useRef } from "react";
 import { KeyboardInput, KeyboardTextarea } from "../../mobile";
 import { alive, formatMinutes, stepsOf, totalMinutes } from "../../model";
@@ -63,6 +63,8 @@ export function RecipeSheet({ app, sheet }: SheetProps<"recipe">) {
         <button className="primary-button" disabled={!recipeForm.name.trim() || app.busy}>{t("Сохранить рецепт")}</button>
         {recipe && stepsOf(recipe).length > 0 && <button type="button" className="secondary-button" onClick={() => app.startCooking(recipe)}><PlayIcon /> {t("Начать готовить")}</button>}
         {recipe && <button type="button" className="secondary-button" onClick={() => app.addToSomeList(recipe.name, recipe.ingredients)}><PlusIcon /> {t("Добавить ингредиенты в список")}</button>}
+        {/* The saved recipe goes to the feed; unsaved edits in the form do not. */}
+        {recipe && <button type="button" className="secondary-button" onClick={() => app.feed.startPublish(recipe)}><StackIcon /> {app.feed.postOf(recipe.id) ? t("Обновить в ленте") : t("Опубликовать в ленте")}</button>}
         {recipe && <button type="button" className="destructive-button" onClick={() => { app.closeSheet(); app.removeEntity("recipes", recipe.id, t("Рецепт удалён")); }}><TrashIcon /> {t("Удалить рецепт")}</button>}
       </div>
     </form>

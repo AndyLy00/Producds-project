@@ -87,3 +87,13 @@ export function SheetClose({ app }: { app: ShoppingApp }) {
 export function FormError({ app }: { app: ShoppingApp }) {
   return app.formError ? <p className="form-error" role="alert">{app.formError}</p> : null;
 }
+
+// Thumbs for the feed's votes, drawn like the Radix icons used elsewhere (15 × 15, current color).
+// Paths after Feather's thumbs-up / thumbs-down (MIT).
+export function ThumbUpIcon() {
+  return <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3" /></svg>;
+}
+
+export function ThumbDownIcon() {
+  return <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17" /></svg>;
+}

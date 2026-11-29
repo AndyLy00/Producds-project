@@ -2,7 +2,8 @@
 import { units, type Product, type ShoppingData } from "../model";
 import { t } from "../i18n";
 
-export type Tab = "lists" | "favorites" | "recipes" | "history" | "settings";
+// "history" is not in the bottom navigation: it opens from the lists (src/app/HomeScreen.tsx).
+export type Tab = "lists" | "feed" | "recipes" | "favorites" | "settings" | "history";
 export type AccountStep = "login" | "register" | "verify" | "forgot" | "reset";
 export type Sheet =
   | { kind: "product"; itemId?: string }
@@ -21,7 +22,14 @@ export type Sheet =
   | { kind: "delete-account" }
   | { kind: "family" }
   | { kind: "language" }
-  | { kind: "family-join"; token: string };
+  | { kind: "family-join"; token: string }
+  // The recipe feed (src/app/useFeed.ts).
+  | { kind: "publish"; recipeId: string }
+  | { kind: "feed-profile" }
+  | { kind: "report"; target: "post" | "comment"; id: string }
+  | { kind: "post-actions" }
+  | { kind: "comment-actions"; commentId: string }
+  | { kind: "hidden-authors" };
 export type SheetOf<K extends Sheet["kind"]> = Extract<Sheet, { kind: K }>;
 export type Toast = { text: string; undo?: ShoppingData };
 // A step being edited: `minutes` as typed; `auto` while they still follow the step's text.

@@ -130,6 +130,13 @@ test("votes: one per person, changeable, not for one's own recipe; they order Po
   await feed({ action: "vote", id: plain, value: -1 }, { token: c });
   const popular = await listNames({ query: "пирог" }, { token: a });
   assert.ok(popular.indexOf("Хороший пирог") < popular.indexOf("Обычный пирог"));
+  // What the user liked, the latest like first; a vote taken back leaves it.
+  assert.deepEqual((await feed({ action: "list", liked: true }, { token: c })).body.posts.map((post) => post.name), ["Хороший пирог"]);
+  await feed({ action: "vote", id: plain, value: 1 }, { token: c });
+  assert.deepEqual((await feed({ action: "list", liked: true }, { token: c })).body.posts.map((post) => post.name), ["Обычный пирог", "Хороший пирог"]);
+  await feed({ action: "vote", id: plain, value: 0 }, { token: c });
+  assert.deepEqual((await feed({ action: "list", liked: true }, { token: c })).body.posts.map((post) => post.name), ["Хороший пирог"]);
+  assert.equal((await feed({ action: "list", liked: true })).status, 401);
   const seen = (await feed({ action: "get", id: good }, { token: a })).body.post;
   assert.equal(seen.myVote, 1);
   assert.equal(seen.likes, 2);

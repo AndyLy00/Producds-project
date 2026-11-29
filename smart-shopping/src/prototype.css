@@ -672,3 +672,117 @@
   .list-screen .list-heading-row { padding-right: 46px; }
   .list-screen .list-heading-row > .icon-button { display: none; }
 }
+
+/* --- Recipe feed (src/app/FeedTab.tsx, PostScreen.tsx, sheets/FeedSheets.tsx) --------------- */
+.feed-welcome::after { background-image: url("/assets/app/leaf-sprig.png"); opacity: 0.35; }
+.feed-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: -12px 0 12px; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper-deep); }
+.feed-switch button { display: inline-flex; min-height: 34px; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font-size: 12px; font-weight: 700; }
+.feed-switch button svg { width: 13px; height: 13px; color: var(--tomato); }
+.feed-switch .feed-switch-on { background: var(--white); color: var(--ink); box-shadow: 0 1px 3px color-mix(in srgb, var(--ink) 12%, transparent); }
+.feed-search { height: 43px; margin-bottom: 10px; }
+.feed-search input { font-size: 13px; }
+.feed-chips { display: flex; gap: 7px; margin: 0 -18px 10px; padding: 0 18px 2px; overflow-x: auto; scrollbar-width: none; }
+.feed-chips::-webkit-scrollbar { display: none; }
+.feed-chips .chip-button { flex: 0 0 auto; height: 32px; }
+.feed-options { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+.feed-options .chip-button { height: 30px; font-size: 11px; }
+.feed-sort { display: inline-flex; gap: 2px; }
+.feed-sort button { padding: 6px 8px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-size: 12px; font-weight: 700; }
+.feed-sort .feed-sort-on { background: var(--green-soft); color: var(--green); }
+.feed-list { display: flex; flex-direction: column; gap: 14px; }
+.feed-card { display: flex; width: 100%; flex-direction: column; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 19px; background: var(--white); color: var(--ink); text-align: left; }
+.feed-card-photo { position: relative; display: block; height: 168px; background: var(--paper-deep); }
+.feed-card-image { display: block; width: 100%; height: 100%; object-fit: cover; }
+.feed-card-placeholder { display: grid; height: 100%; place-items: center; color: var(--green); opacity: 0.55; }
+.feed-card-placeholder svg { width: 30px; height: 30px; }
+.feed-card-category { position: absolute; top: 10px; left: 10px; padding: 4px 9px; border-radius: 999px; background: color-mix(in srgb, var(--white) 92%, transparent); color: var(--green); font-size: 10px; font-weight: 750; backdrop-filter: blur(6px); }
+.feed-card-body { display: flex; flex-direction: column; gap: 4px; padding: 11px 13px 12px; }
+.feed-card-body strong { font-size: 15px; font-weight: 730; letter-spacing: -0.3px; line-height: 1.25; }
+.feed-card-body small { color: var(--muted); font-size: 11px; }
+.feed-stats { display: flex; gap: 14px; margin-top: 4px; color: var(--muted); font-size: 11px; font-weight: 650; }
+.feed-stats > span { display: inline-flex; align-items: center; gap: 4px; }
+.feed-stats svg { width: 13px; height: 13px; }
+.feed-stats .feed-stat-on { color: var(--green); }
+.feed-more { align-self: center; margin-top: 2px; }
+.feed-card-skeleton { min-height: 228px; border: 0; background: linear-gradient(100deg, var(--paper-deep) 30%, var(--white) 50%, var(--paper-deep) 70%) 0 0 / 300% 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .feed-card-skeleton { animation: feed-shimmer 1.3s ease-in-out infinite; }
+  .feed-card { transition: transform 140ms ease, border-color 140ms ease; }
+  .feed-card:active { transform: scale(0.985); }
+}
+@keyframes feed-shimmer { to { background-position: -150% 0; } }
+
+/* History, opened from the lists. */
+.history-link { display: flex; width: 100%; align-items: center; gap: 11px; margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 15px; background: transparent; color: var(--ink); text-align: left; }
+.history-link > span:nth-child(2) { display: flex; flex: 1; flex-direction: column; gap: 2px; }
+.history-link b { font-size: 12px; }
+.history-link small { color: var(--muted); font-size: 10px; }
+.history-link > svg { color: var(--muted); }
+.back-link { display: inline-flex; align-items: center; gap: 5px; margin: -14px 0 12px; padding: 4px 0; border: 0; background: transparent; color: var(--green); font-size: 12px; font-weight: 700; }
+.back-link svg { width: 15px; height: 15px; }
+.recipe-published { display: inline-flex; align-items: center; gap: 4px; color: var(--green) !important; font-weight: 700; }
+.recipe-published svg { width: 11px; height: 11px; }
+
+/* A recipe from the feed. */
+.post-screen .list-heading-row { margin-bottom: 14px; }
+.post-screen .list-heading-copy { flex: 1; }
+.post-photo { display: block; width: 100%; height: 220px; border-radius: 20px; object-fit: cover; background: var(--paper-deep); }
+.post-photo-empty { display: grid; place-items: center; color: var(--green); opacity: 0.6; }
+.post-photo-empty svg { width: 36px; height: 36px; }
+.post-title { margin: 16px 0 4px; color: var(--ink); font-size: 26px; font-weight: 780; letter-spacing: -1px; line-height: 1.12; }
+.post-author { margin: 0 0 12px; color: var(--muted); font-size: 12px; }
+.post-votes { display: flex; gap: 8px; margin: 4px 0 12px; }
+.vote-button { display: inline-flex; min-width: 72px; height: 38px; align-items: center; justify-content: center; gap: 7px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--white); color: var(--ink); font-size: 13px; font-weight: 700; }
+.vote-button svg { width: 16px; height: 16px; }
+.vote-button.vote-on { border-color: var(--green); background: var(--green); color: var(--white); }
+.vote-button.vote-down.vote-on { border-color: var(--tomato); background: var(--tomato); }
+.post-actions { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 22px; }
+.post-section { margin-bottom: 22px; }
+.post-section h2 { margin: 0 0 10px; color: var(--ink); font-size: 17px; font-weight: 730; letter-spacing: -0.4px; }
+.post-section h2 span { display: inline-grid; min-width: 21px; height: 21px; place-items: center; margin-left: 4px; padding: 0 5px; border-radius: 999px; background: var(--green-soft); color: var(--green); font-size: 10px; vertical-align: 2px; }
+.post-ingredients { margin: 0; padding: 0; list-style: none; }
+.post-ingredients li { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 9px 2px; border-bottom: 1px solid var(--line); color: var(--ink); font-size: 13px; }
+.post-ingredients small { flex: none; color: var(--muted); font-size: 12px; }
+.post-steps { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.post-steps li { display: flex; gap: 11px; }
+.post-step-number { display: grid; width: 26px; height: 26px; flex: none; place-items: center; border-radius: 50%; background: var(--green-soft); color: var(--green); font-size: 12px; font-weight: 750; }
+.post-steps p { margin: 3px 0 0; color: var(--ink); font-size: 13px; line-height: 1.5; white-space: pre-wrap; }
+.post-steps small { color: var(--muted); }
+.post-comments { display: flex; flex-direction: column; gap: 10px; margin: 0 0 12px; padding: 0; list-style: none; }
+.post-comments li { padding: 10px 12px; border-radius: 15px; background: var(--paper-deep); }
+.post-comment-head { display: flex; align-items: center; gap: 8px; }
+.post-comment-head b { color: var(--ink); font-size: 12px; }
+.post-comment-head small { flex: 1; color: var(--muted); font-size: 10px; }
+.post-comment-menu { display: grid; width: 26px; height: 22px; place-items: center; border: 0; background: transparent; color: var(--muted); }
+.post-comments p { margin: 4px 0 0; color: var(--ink); font-size: 13px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.post-empty { margin: 0 0 12px; color: var(--muted); font-size: 12px; }
+.post-composer { display: flex; align-items: center; gap: 8px; }
+.post-composer input { min-width: 0; height: 44px; flex: 1; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; outline: none; background: var(--white); color: var(--ink); font-size: 13px; }
+.post-composer input:focus { border-color: var(--green); }
+.post-send { display: grid; width: 44px; height: 44px; flex: none; place-items: center; border: 0; border-radius: 50%; background: var(--green); color: var(--white); }
+.post-send:disabled { opacity: 0.4; }
+.post-send svg { width: 17px; height: 17px; }
+
+/* Feed sheets. */
+.rules-box { display: flex; flex-direction: column; gap: 9px; padding: 12px; border: 1px solid var(--line); border-radius: 15px; background: var(--paper-deep); }
+.rules-box p { margin: 0; color: var(--ink); font-size: 12px; line-height: 1.5; }
+.rules-box a { color: var(--green); font-size: 12px; font-weight: 700; }
+.rules-check { display: flex; align-items: center; gap: 9px; padding: 4px 0; border: 0; background: transparent; color: var(--ink); font-size: 13px; font-weight: 650; text-align: left; }
+.rules-box-mark { display: grid; width: 22px; height: 22px; flex: none; place-items: center; border: 1.5px solid var(--muted); border-radius: 7px; background: var(--white); color: var(--white); }
+.rules-check-on .rules-box-mark { border-color: var(--green); background: var(--green); }
+.rules-box-mark svg { width: 15px; height: 15px; }
+.hidden-author { display: flex; min-height: 50px; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px 0 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--white); color: var(--ink); font-size: 13px; font-weight: 650; }
+.comment-quote { padding: 10px 12px; border-radius: 13px; background: var(--paper-deep); white-space: pre-wrap; }
+
+/* Wide screens (Galaxy Fold open, tablets): two cards in a row. */
+@container app (min-width: 600px) {
+  .feed-list { display: grid; grid-template-columns: 1fr 1fr; }
+  .feed-more { grid-column: 1 / -1; }
+  .post-photo { height: 300px; }
+  .post-actions { grid-template-columns: 1fr 1fr; }
+}
+/* Short screens (Galaxy Z Flip cover): smaller photos. */
+@media (max-height: 480px) {
+  .feed-card-photo { height: 120px; }
+  .post-photo { height: 150px; }
+}

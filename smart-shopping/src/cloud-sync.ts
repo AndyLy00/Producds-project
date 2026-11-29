@@ -353,6 +353,11 @@ export function useCloudSync(
     share,
     family,
     familyActions,
+    // The recipe feed (api/feed.js). It can be read without an account, so its calls do not wait
+    // in the sync's queue; with an account they carry its session.
+    feedCall: <T,>(body: Record<string, unknown>) => api<T>("/api/feed", body, sessionRef.current?.token),
+    // Sends what is waiting (recipe photos included) before something that needs it on the server.
+    flush: () => enqueue(exchange),
   };
 }
 

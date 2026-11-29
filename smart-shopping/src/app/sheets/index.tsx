@@ -3,6 +3,7 @@ import { BottomSheet } from "../../mobile";
 import type { ShoppingApp } from "../useShoppingApp";
 import { AccountSheet, DeleteAccountSheet, PasswordSheet } from "./AccountSheets";
 import { FamilyJoinSheet, FamilySheet } from "./FamilySheets";
+import { CommentActionsSheet, FeedProfileSheet, HiddenAuthorsSheet, PostActionsSheet, PublishSheet, ReportSheet } from "./FeedSheets";
 import { LanguageSheet } from "./LanguageSheet";
 import { ListActionsSheet, ListNameSheet, PickListSheet, ProductSheet, ReminderSheet, ShareSheet, ShopperSheet, StorePickSheet } from "./ListSheets";
 import { CategoriesSheet, RecipeSheet, StoreSheet } from "./ProfileSheets";
@@ -37,6 +38,12 @@ function sheetMeta(app: ShoppingApp): { title: string; description?: string } {
     case "family": return { title: t("Семья"), description: t("В семье списки общие: каждый видит и меняет их. Личные списки видите только вы.") };
     case "family-join": return { title: t("Приглашение в семью") };
     case "language": return { title: t("Язык приложения") };
+    case "publish": return { title: app.feed.postOf(sheet.recipeId) ? t("Обновить в ленте") : t("Опубликовать в ленте"), description: t("Рецепт увидят все, кто открывает ленту.") };
+    case "feed-profile": return { title: t("Имя в ленте"), description: t("Под ним выходят ваши рецепты и комментарии.") };
+    case "report": return { title: t("Пожаловаться"), description: t("Модераторы проверят. После нескольких жалоб это скроется до проверки.") };
+    case "post-actions": return { title: app.feed.post?.name ?? t("Рецепт") };
+    case "comment-actions": return { title: t("Комментарий") };
+    case "hidden-authors": return { title: t("Скрытые авторы"), description: t("Их рецепты и комментарии вам не показываются.") };
     default: return { title: "" };
   }
 }
@@ -61,6 +68,12 @@ function SheetContent({ app }: { app: ShoppingApp }) {
     case "family": return <FamilySheet app={app} sheet={sheet} />;
     case "family-join": return <FamilyJoinSheet app={app} sheet={sheet} />;
     case "language": return <LanguageSheet app={app} sheet={sheet} />;
+    case "publish": return <PublishSheet app={app} sheet={sheet} />;
+    case "feed-profile": return <FeedProfileSheet app={app} sheet={sheet} />;
+    case "report": return <ReportSheet app={app} sheet={sheet} />;
+    case "post-actions": return <PostActionsSheet app={app} sheet={sheet} />;
+    case "comment-actions": return <CommentActionsSheet app={app} sheet={sheet} />;
+    case "hidden-authors": return <HiddenAuthorsSheet app={app} sheet={sheet} />;
     default: return null;
   }
 }

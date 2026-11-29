@@ -6,6 +6,7 @@ import { useKeyboardInsets } from "./mobile";
 import { CookingScreen } from "./app/CookingScreen";
 import { HomeScreen } from "./app/HomeScreen";
 import { ListScreen } from "./app/ListScreen";
+import { PostScreen } from "./app/PostScreen";
 import { AppSheet } from "./app/sheets";
 import { useShoppingApp } from "./app/useShoppingApp";
 import { t } from "./i18n";
@@ -19,7 +20,8 @@ export default function Prototype() {
     <div className={`shopping-app ${app.data.settings.darkMode ? "theme-dark" : ""} ${app.data.settings.darkMode && app.data.settings.oled ? "theme-oled" : ""}`} style={{ "--mobile-safe-area-height": `${bottomInset}px` } as CSSProperties}>
       {app.cooking && app.cookingRecipe
         ? <CookingScreen app={app} recipe={app.cookingRecipe} stepIndex={app.cooking.step} />
-        : app.currentList ? <ListScreen app={app} list={app.currentList} /> : <HomeScreen app={app} />}
+        : app.currentList ? <ListScreen app={app} list={app.currentList} />
+        : app.feed.openId ? <PostScreen app={app} /> : <HomeScreen app={app} />}
       <AppSheet app={app} />
       {toast && (
         <div className="toast" role="status">

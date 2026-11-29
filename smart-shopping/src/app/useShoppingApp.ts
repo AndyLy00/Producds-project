@@ -43,6 +43,7 @@ import {
 } from "../model";
 import { loadShoppingData, saveShoppingData } from "../shopping-data";
 import { moveItem } from "../sortable";
+import { useFeed } from "./useFeed";
 import { at, blankProduct, errorText, inviteFromAddress, toLocalInput, type AccountStep, type Invite, type RecipeForm, type Sheet, type Tab, type Toast } from "./types";
 import { useTimers } from "./useTimers";
 import { language, setLanguage, t, type Language } from "../i18n";
@@ -112,6 +113,22 @@ export function useShoppingApp() {
   const cloudRef = useRef(cloud);
   cloudRef.current = cloud;
   const timers = useTimers((timer) => setToast({ text: t("Готово: {label}", { label: timer.label }) }));
+  // The recipe feed. Its helpers are wrapped: most of them are defined further down.
+  const feed = useFeed({
+    signedIn: Boolean(cloud.email),
+    lang,
+    active: tab === "feed",
+    feedCall: cloud.feedCall,
+    flush: cloud.flush,
+    notify,
+    openSheet: (next) => openSheet(next),
+    closeSheet: () => closeSheet(),
+    run: (action, done) => run(action, done),
+    askToSignIn: (message) => { openAccount("login"); setFormError(message); },
+    saveRecipe: (recipe) => saveEntity("recipes", recipe),
+    addToSomeList: (title, products) => addToSomeList(title, products),
+    createId,
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -152,13 +169,14 @@ export function useShoppingApp() {
       if (sheet !== null) setSheet(null);
       else if (cooking !== null) setCooking(null);
       else if (currentListId !== null) setCurrentListId(null);
+      else if (feed.openId !== null) feed.closePost();
       else if (tab !== "lists") setTab("lists");
       else return;
       event.preventDefault();
     };
     window.addEventListener("app:back", onBack);
     return () => window.removeEventListener("app:back", onBack);
-  }, [sheet, cooking, currentListId, tab]);
+  }, [sheet, cooking, currentListId, tab, feed.openId]);
 
   useEffect(() => {
     if (!toast) return;
@@ -956,7 +974,7 @@ export function useShoppingApp() {
     data, tab, setTab, query, setQuery, sheet, form, setForm, listName, setListName, quickName, setQuickName,
     showPurchased, setShowPurchased, toast, setToast, recipeForm, setRecipeForm, storeForm, setStoreForm,
     categoryName, setCategoryName, listPersonal, setListPersonal, reminderValue, setReminderValue, credentials, setCredential, formError, setFormError, busy,
-    shareState, setShareState, familyState, setFamilyState, googleButton, keyboard, cloud,
+    shareState, setShareState, familyState, setFamilyState, googleButton, keyboard, cloud, feed,
     // Derived
     activeLists, history, categories, currentList, favorites, storeName, sheetList, hints, cooking, cookingRecipe, timers, exactAlarms,
     // Actions

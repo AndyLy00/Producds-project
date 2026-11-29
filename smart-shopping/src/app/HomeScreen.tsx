@@ -1,9 +1,11 @@
-// The tabs shown when no list is open: lists, favorites, recipes, history and settings.
-import { ArchiveIcon, BackpackIcon, BellIcon, CalendarIcon, ChevronRightIcon, ClockIcon, Cross2Icon, DotsHorizontalIcon, GearIcon, HomeIcon, PlayIcon, PlusIcon, ReaderIcon, StarFilledIcon, StarIcon, UpdateIcon } from "@radix-ui/react-icons";
+// The tabs shown when no list is open: lists, the recipe feed, recipes, favorites and settings.
+// History is not in the navigation: it opens from the lists.
+import { ArchiveIcon, ArrowLeftIcon, BackpackIcon, BellIcon, CalendarIcon, ChevronRightIcon, ClockIcon, Cross2Icon, DotsHorizontalIcon, GearIcon, HomeIcon, PlayIcon, PlusIcon, ReaderIcon, StackIcon, StarFilledIcon, StarIcon, UpdateIcon } from "@radix-ui/react-icons";
 import type { CSSProperties } from "react";
 import { useAdBanner } from "../ads";
 import { MobileScroll } from "../mobile";
 import { alive, formatMinutes, formatRepeat, progress, stepsOf, toProduct, totalMinutes } from "../model";
+import { FeedTab } from "./FeedTab";
 import { SettingsTab } from "./SettingsTab";
 import { EmptyState, ListBadges, NavButton, RecipePhoto } from "./ui";
 import type { ShoppingApp } from "./useShoppingApp";
@@ -38,6 +40,7 @@ function ListsTab({ app }: { app: ShoppingApp }) {
       </div>
     )}
     <button className="create-list-button" onClick={app.startNewList}><span className="create-list-icon"><PlusIcon /></span><span><b>{t("Создать новый список")}</b><small>{alive(app.data.templates).length ? t("С нуля или из шаблона") : t("Для магазина, дома или рецепта")}</small></span><ChevronRightIcon /></button>
+    <button className="history-link" onClick={() => app.setTab("history")}><span className="history-icon"><ClockIcon /></span><span><b>{t("История покупок")}</b><small>{app.history.length ? t("Завершённых списков: {count}", { count: app.history.length }) : t("Завершённые списки появятся здесь")}</small></span><ChevronRightIcon /></button>
     {activeLists.length > 0 && <section className="home-tip"><span className="tip-mark"><StarFilledIcon /></span><p>{t("Нажмите «⋯» на карточке, чтобы пригласить близких, поставить напоминание или выбрать магазин.")}</p></section>}
   </>;
 }
@@ -65,7 +68,7 @@ function RecipesTab({ app }: { app: ShoppingApp }) {
       const details = [recipe.ingredients.map((entry) => entry.name).join(", ") || t("Без ингредиентов"), steps.length ? t("{length} шаг.", { length: steps.length }) : "", minutes ? formatMinutes(minutes) : ""].filter(Boolean).join(" · ");
       return (
         <div className="history-row recipe-row" key={recipe.id}>
-          <button className="favorite-row-main" onClick={() => app.openRecipe(recipe)}><RecipePhoto id={recipe.photo} className="recipe-thumb" fallback={<span className="history-icon"><ReaderIcon /></span>} /><span><b>{recipe.name}</b><small>{details}</small></span></button>
+          <button className="favorite-row-main" onClick={() => app.openRecipe(recipe)}><RecipePhoto id={recipe.photo} className="recipe-thumb" fallback={<span className="history-icon"><ReaderIcon /></span>} /><span><b>{recipe.name}</b><small>{details}</small>{app.feed.postOf(recipe.id) && <small className="recipe-published"><StackIcon /> {t("В ленте")}</small>}</span></button>
           {steps.length > 0 && <button className="recipe-cook" aria-label={t("Готовить {name}", { name: recipe.name })} onClick={() => app.startCooking(recipe)}><PlayIcon /></button>}
           <button className="history-repeat" onClick={() => app.addToSomeList(recipe.name, recipe.ingredients)}>{t("В список")}</button>
         </div>
@@ -76,6 +79,7 @@ function RecipesTab({ app }: { app: ShoppingApp }) {
 
 function HistoryTab({ app }: { app: ShoppingApp }) {
   return <>
+    <button className="back-link" onClick={() => app.setTab("lists")}><ArrowLeftIcon /> {t("Списки")}</button>
     <section className="welcome-block compact-welcome"><p className="eyebrow">{t("ЗАВЕРШЁННЫЕ ПОКУПКИ")}</p><h1>{t("История")}</h1><p className="welcome-subtitle">{t("Списки, которые вы завершили.")}</p></section>
     {app.history.length ? <div className="history-list">{app.history.map((list) => {
       const details = `${t("Продуктов: {count}", { count: alive(list.items).length })} · ${new Date(list.completedAt ?? list.updatedAt).toLocaleDateString(locale())}`;
@@ -107,6 +111,7 @@ export function HomeScreen({ app }: { app: ShoppingApp }) {
             <div className="brand-home"><span className="brand-mark" aria-hidden="true"><BackpackIcon /></span><span>{t("Корзина")}</span></div>
           </header>
           {tab === "lists" && <ListsTab app={app} />}
+          {tab === "feed" && <FeedTab app={app} />}
           {tab === "favorites" && <FavoritesTab app={app} />}
           {tab === "recipes" && <RecipesTab app={app} />}
           {tab === "history" && <HistoryTab app={app} />}
@@ -115,10 +120,10 @@ export function HomeScreen({ app }: { app: ShoppingApp }) {
         </main>
       </MobileScroll>
       <nav className="bottom-nav" aria-label={t("Основная навигация")}>
-        <NavButton active={tab === "lists"} icon={<HomeIcon />} label={t("Списки")} onClick={() => setTab("lists")} />
-        <NavButton active={tab === "favorites"} icon={<StarIcon />} label={t("Избранное")} onClick={() => setTab("favorites")} />
+        <NavButton active={tab === "lists" || tab === "history"} icon={<HomeIcon />} label={t("Списки")} onClick={() => setTab("lists")} />
+        <NavButton active={tab === "feed"} icon={<StackIcon />} label={t("Лента")} onClick={() => setTab("feed")} />
         <NavButton active={tab === "recipes"} icon={<ReaderIcon />} label={t("Рецепты")} onClick={() => setTab("recipes")} />
-        <NavButton active={tab === "history"} icon={<ClockIcon />} label={t("История")} onClick={() => setTab("history")} />
+        <NavButton active={tab === "favorites"} icon={<StarIcon />} label={t("Избранное")} onClick={() => setTab("favorites")} />
         <NavButton active={tab === "settings"} icon={<GearIcon />} label={t("Настройки")} onClick={() => setTab("settings")} />
       </nav>
     </>

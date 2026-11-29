@@ -1,5 +1,6 @@
 // The recipe feed: recipes people published, with votes, comments and reports.
-//   list           { query?, category?, sort?, lang?, page? } -> { posts, more }   (no account needed)
+//   list           { query?, category?, sort?, lang?, page?, liked? } -> { posts, more }   (no account needed;
+//                  liked: only the posts the user gave a thumbs up, the latest first, in every language)
 //   get            { id }                      -> { post, comments }               (no account needed)
 //   me                                         -> { name, rulesAccepted, banned }
 //   profile        { name, acceptRules }       -> the same as "me"; needed before publishing or commenting
@@ -12,6 +13,7 @@
 //   hide-author    { kind: post | comment, id } -> { ok }   the author's posts and comments stop showing
 //   unhide-author  { authorId }                -> { ok }
 //   hidden-authors                             -> { authors: [{ id, name }] }
+//   mine                                       -> { posts: [{ id, recipeId, status, category }] }   which of the user's recipes are published
 // Moderation of what is reported: api/admin.js.
 import { HttpError, authenticate, database, json, preflight, readJson, route, takeAttempt, randomToken } from "./_lib.js";
 import { languageOf } from "./_i18n.js";
@@ -85,8 +87,19 @@ const actions = {
       ...(body.category === "quick" ? { minutes: { $gt: 0, $lte: QUICK_MINUTES } } : CATEGORIES.includes(body.category) ? { category: body.category } : {}),
       ...(typeof body.query === "string" ? searchFilter(body.query.slice(0, 100)) : {}),
     };
-    const order = body.sort === "new" ? { createdAt: -1, _id: -1 } : { rank: -1, _id: -1 };
-    const found = await db.collection("posts").find(filter).sort(order).skip(page * PAGE_SIZE).limit(PAGE_SIZE + 1).toArray();
+    let found;
+    if (body.liked === true) {
+      if (!user) throw new HttpError(401, "Войдите в аккаунт заново.");
+      // The latest likes first; the posts found among them keep that order.
+      const likes = await db.collection("votes").find({ userId: user._id, value: 1 }, { projection: { postId: 1 } }).sort({ at: -1 }).limit(1000).toArray();
+      const order = likes.map((like) => like.postId);
+      delete filter.lang;
+      const liked = await db.collection("posts").find({ ...filter, _id: { $in: order } }).toArray();
+      found = liked.sort((a, b) => order.indexOf(a._id) - order.indexOf(b._id)).slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE + 1);
+    } else {
+      const order = body.sort === "new" ? { createdAt: -1, _id: -1 } : { rank: -1, _id: -1 };
+      found = await db.collection("posts").find(filter).sort(order).skip(page * PAGE_SIZE).limit(PAGE_SIZE + 1).toArray();
+    }
     const posts = found.slice(0, PAGE_SIZE);
     const [names, myVotes] = await Promise.all([namesOf(db, posts.map((post) => post.authorId)), votesOf(db, user?._id, posts.map((post) => post._id))]);
     return json(200, { posts: posts.map((post) => postCard(post, names, myVotes, user?._id)), more: found.length > PAGE_SIZE && page < MAX_PAGES });
@@ -250,6 +263,12 @@ const actions = {
     if (typeof body.authorId !== "string") throw new HttpError(400, "Некорректный запрос.");
     await db.collection("users").updateOne({ _id: user._id }, { $pull: { hiddenAuthors: body.authorId } });
     return json(200, { ok: true });
+  },
+
+  async mine(request, body, db) {
+    const user = await required(request);
+    const posts = await db.collection("posts").find({ authorId: user._id }, { projection: { recipeId: 1, status: 1, category: 1 } }).toArray();
+    return json(200, { posts: posts.map((post) => ({ id: post._id, recipeId: post.recipeId, status: post.status, category: post.category })) });
   },
 
   async "hidden-authors"(request, body, db) {
