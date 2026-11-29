@@ -305,8 +305,9 @@ test("what can I cook: fitting recipes first, what to buy named, equipment the u
   const ours = new Set(["Картофель с курицей", "Курица с рисом", "Торт"]);
   const fit = async (products, equipment = []) => (await feed({ action: "list", lang: "ru", have: { products, equipment } })).body.posts.filter((entry) => ours.has(entry.name)).map((entry) => [entry.name, entry.missing]);
 
-  assert.deepEqual(await fit(["картошка", "курица"]), [["Картофель с курицей", []], ["Курица с рисом", ["Лук", "Морковь"]]], "staples count as at hand; up to two to buy");
-  assert.deepEqual(await fit(["картошка", "курица"], ["frying-pan"]), [["Курица с рисом", ["Лук", "Морковь"]]], "no oven ticked: the oven recipe is left out");
+  assert.deepEqual(await fit(["картошка", "курица", "рис"]), [["Картофель с курицей", []], ["Курица с рисом", ["Лук", "Морковь"]]], "staples count as at hand; up to two to buy");
+  assert.deepEqual(await fit(["картошка", "курица"]), [["Картофель с курицей", []]], "three to buy (rice, onion, carrot) is too many");
+  assert.deepEqual(await fit(["картошка", "курица", "рис"], ["frying-pan"]), [["Курица с рисом", ["Лук", "Морковь"]]], "no oven ticked: the oven recipe is left out");
   assert.deepEqual(await fit(["яйцо"]), [], "a cake missing four things does not fit");
   assert.equal((await feed({ action: "list", have: { products: [" "] } })).status, 400);
   const saved = (await feed({ action: "get", id: (await feed({ action: "list", lang: "ru", query: "торт" })).body.posts[0].id })).body.post;
