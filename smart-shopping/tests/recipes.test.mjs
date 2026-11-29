@@ -1,7 +1,7 @@
 // Recipe steps (src/model.ts): timers found in the text, and recipes saved before steps existed.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { setLanguage } from "../src/i18n.ts";
+import { loadLanguage, setLanguage } from "../src/i18n.ts";
 import { formatMinutes, guessCategory, guessMinutes, parseProducts, stepsAsNote, stepsOf, totalMinutes } from "../src/model.ts";
 
 // Node reports its own language; these checks are written in Russian unless they say otherwise.
@@ -53,7 +53,10 @@ test("timers, categories and units are understood in English and Romanian too", 
   ]);
 });
 
-test("times are shown in the chosen language", () => {
+test("times are shown in the chosen language", async () => {
+  // Translations are loaded on demand (src/i18n.ts), as the app does before switching.
+  await loadLanguage("en");
+  await loadLanguage("ro");
   setLanguage("en");
   assert.equal(formatMinutes(65), "1 h 5 min");
   setLanguage("ro");

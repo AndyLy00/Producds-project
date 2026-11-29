@@ -301,7 +301,9 @@ test("what can I cook: fitting recipes first, what to buy named, equipment the u
   await post("c1", "Картофель с курицей", ["Курица", "Картофель", "Соль", "Масло растительное"], ["oven"]);
   await post("c2", "Курица с рисом", ["Куриное филе", "Рис", "Лук", "Морковь"], ["frying-pan"]);
   await post("c3", "Торт", ["Мука", "Яйца", "Сахар", "Масло сливочное", "Какао"]);
-  const fit = async (products, equipment = []) => (await feed({ action: "list", lang: "ru", have: { products, equipment } })).body.posts.map((entry) => [entry.name, entry.missing]);
+  // Only this test's recipes: the others in the database may fit too.
+  const ours = new Set(["Картофель с курицей", "Курица с рисом", "Торт"]);
+  const fit = async (products, equipment = []) => (await feed({ action: "list", lang: "ru", have: { products, equipment } })).body.posts.filter((entry) => ours.has(entry.name)).map((entry) => [entry.name, entry.missing]);
 
   assert.deepEqual(await fit(["картошка", "курица"]), [["Картофель с курицей", []], ["Курица с рисом", ["Лук", "Морковь"]]], "staples count as at hand; up to two to buy");
   assert.deepEqual(await fit(["картошка", "курица"], ["frying-pan"]), [["Курица с рисом", ["Лук", "Морковь"]]], "no oven ticked: the oven recipe is left out");
