@@ -36,9 +36,19 @@ if (Capacitor.isNativePlatform()) {
   // setStyle resets the window color to the Android theme's, so the color is applied after it.
   const root = document.documentElement;
   const appWindow = (window as { AppWindow?: { setBackground(color: string): void } }).AppWindow;
+  // Android's Color.parseColor takes only #rrggbb (or #aarrggbb), but the CSS minifier shortens
+  // colors: the OLED theme's #000000 became #000, Android refused it, and the system bars stayed
+  // in the light window color. Any color is handed over in the full form.
+  const fullHex = (color: string) => {
+    const short = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(color);
+    if (short) return `#${short[1]}${short[1]}${short[2]}${short[2]}${short[3]}${short[3]}`;
+    const rgb = /^rgba?\((\d+)[ ,]+(\d+)[ ,]+(\d+)/i.exec(color);
+    if (rgb) return `#${rgb.slice(1, 4).map((part) => Number(part).toString(16).padStart(2, "0")).join("")}`;
+    return color;
+  };
   const syncSystemBars = () => {
     const dark = root.classList.contains("smart-shopping-dark");
-    const paper = getComputedStyle(root).getPropertyValue("--paper").trim();
+    const paper = fullHex(getComputedStyle(root).getPropertyValue("--paper").trim());
     void SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light })
       .catch(() => undefined)
       .then(() => appWindow?.setBackground(paper));
