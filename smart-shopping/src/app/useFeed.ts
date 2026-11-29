@@ -21,6 +21,8 @@ export type PostDetails = PostCard & { recipeId: string; ingredients: Product[];
 export type FeedComment = { id: string; text: string; author: string; mine: boolean; createdAt: number };
 export type FeedMe = { name: string; rulesAccepted: boolean; banned: boolean };
 export type HiddenAuthor = { id: string; name: string };
+// A recipe from the feed in the app's language (api/_translate.js).
+export type Translation = { name: string; ingredients: string[]; steps: string[] };
 // The user's own posts, with how people rated them.
 type MyPost = { id: string; recipeId: string; status: string; category: FeedCategory; likes: number; dislikes: number; comments: number };
 
@@ -96,6 +98,10 @@ export function useFeed(deps: Deps) {
   const [postError, setPostError] = useState("");
   const [commentText, setCommentText] = useState("");
   const [sending, setSending] = useState(false);
+  // The server can translate (it has a Gemini key); the translation of the open post, if asked.
+  const [translatable, setTranslatable] = useState(false);
+  const [translation, setTranslation] = useState<{ postId: string; lang: string; text: Translation } | null>(null);
+  const [translating, setTranslating] = useState(false);
 
   const [me, setMe] = useState<FeedMe | null>(null);
   const [myPosts, setMyPosts] = useState<MyPost[]>([]);
@@ -161,9 +167,10 @@ export function useFeed(deps: Deps) {
   const loadPost = useCallback(async (id: string) => {
     setPostError("");
     try {
-      const result = await call<{ post: PostDetails; comments: FeedComment[] }>({ action: "get", id });
+      const result = await call<{ post: PostDetails; comments: FeedComment[]; translatable?: boolean }>({ action: "get", id });
       setPost(result.post);
       setComments(result.comments);
+      setTranslatable(result.translatable === true);
     } catch (failure) {
       setPostError(errorMessage(failure));
     }
@@ -180,9 +187,26 @@ export function useFeed(deps: Deps) {
 
   function closePost() {
     commentWaiting.current = false;
+    setTranslation(null);
     setOpenId(null);
     setPost(null);
     setComments([]);
+  }
+
+  // The open post in the app's language; asking again shows the original.
+  async function translate() {
+    const { lang: to, notify } = depsRef.current;
+    if (!post) return;
+    if (translation?.postId === post.id && translation.lang === to) return setTranslation(null);
+    setTranslating(true);
+    try {
+      const result = await call<{ translation: Translation }>({ action: "translate", id: post.id, lang: to });
+      setTranslation({ postId: post.id, lang: to, text: result.translation });
+    } catch (failure) {
+      notify(errorMessage(failure));
+    } finally {
+      setTranslating(false);
+    }
   }
 
   // Applies new totals to the open post and to its card in the feed.
@@ -383,7 +407,8 @@ export function useFeed(deps: Deps) {
   return {
     query, setQuery, filter, setFilter, sort, setSort, allLanguages, setAllLanguages, liked, showLiked,
     posts, more, loading, error, loadMore, refresh,
-    openId, post, comments, postError, commentText, setCommentText, sending, openPost, closePost, reloadPost: () => openId && void loadPost(openId),
+    openId, post, comments, postError, commentText, setCommentText, sending, openPost, closePost,
+    translatable, translating, translate, translation: post && translation?.postId === post.id && translation.lang === lang ? translation.text : null, reloadPost: () => openId && void loadPost(openId),
     me, needsProfile, hidden, loadHidden, unhideAuthor, publishForm, setPublishForm, postOf, myLikes, refreshMine,
     vote, sendComment, deleteComment, report, hideAuthor, startPublish, publish, unpublish, saveProfile, saveToMine, toList,
   };

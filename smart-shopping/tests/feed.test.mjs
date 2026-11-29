@@ -245,3 +245,38 @@ test("deleting the account removes its posts, comments and votes; post photos ou
   assert.equal(after.post.comments, 0);
   assert.deepEqual(after.comments, []);
 });
+
+test("translation: kept per post and language, made again after an edit, refused when it does not fit", { skip }, async () => {
+  const author = await person("Повар");
+  const id = (await publish(author, "tr", recipe("Борщ", ["Свёкла 2 шт.", "Капуста"], [{ id: "a", text: "Варить час", minutes: 60 }]))).body.post.id;
+  assert.equal((await feed({ action: "translate", id, lang: "en" })).status, 503, "no key: not set up");
+
+  const realFetch = globalThis.fetch;
+  const sent = [];
+  let answer = { name: "Borscht", ingredients: ["Beetroot", "Cabbage"], steps: ["Boil for an hour"] };
+  globalThis.fetch = async (url, options) => {
+    if (!String(url).includes("generativelanguage.googleapis.com")) return realFetch(url, options);
+    sent.push(JSON.parse(options.body).contents[0].parts[0].text);
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(answer) }] } }] }), { status: 200 });
+  };
+  process.env.GEMINI_API_KEY = "test-key";
+  try {
+    assert.equal((await feed({ action: "get", id })).body.translatable, true);
+    const first = await feed({ action: "translate", id, lang: "en" });
+    assert.deepEqual(first.body.translation, answer);
+    assert.ok(sent[0].includes("Свёкла 2 шт.") && !sent[0].includes("@"), "only the recipe is sent");
+    await feed({ action: "translate", id, lang: "en" });
+    assert.equal(sent.length, 1, "the kept translation is reused");
+    assert.equal((await feed({ action: "translate", id, lang: "ru" })).status, 400, "already in Russian");
+
+    await publish(author, "tr", recipe("Борщ красный", ["Свёкла 2 шт.", "Капуста"], [{ id: "a", text: "Варить час", minutes: 60 }]));
+    answer = { name: "Red borscht", ingredients: ["Beetroot"], steps: ["Boil for an hour"] };
+    assert.equal((await feed({ action: "translate", id, lang: "en" })).status, 502, "a translation that lost an ingredient is refused");
+    answer = { name: "Red borscht", ingredients: ["Beetroot", "Cabbage"], steps: ["Boil for an hour"] };
+    assert.equal((await feed({ action: "translate", id, lang: "en" })).body.translation.name, "Red borscht", "made again after the edit");
+    assert.equal(sent.length, 3);
+  } finally {
+    globalThis.fetch = realFetch;
+    delete process.env.GEMINI_API_KEY;
+  }
+});

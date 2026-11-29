@@ -131,6 +131,7 @@ export async function deletePost(db, postId) {
     db.collection("comments").deleteMany({ postId }),
     db.collection("votes").deleteMany({ postId }),
     db.collection("reports").deleteMany({ postId }),
+    db.collection("translations").deleteMany({ postId }),
   ]);
 }
 

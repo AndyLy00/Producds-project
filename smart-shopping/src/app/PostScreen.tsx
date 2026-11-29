@@ -1,5 +1,5 @@
 // A recipe from the feed: photo, ingredients, steps, votes and comments (src/app/useFeed.ts).
-import { ArrowLeftIcon, BookmarkIcon, DotsHorizontalIcon, PaperPlaneIcon, PlusIcon, ReaderIcon } from "@radix-ui/react-icons";
+import { ArrowLeftIcon, BookmarkIcon, DotsHorizontalIcon, GlobeIcon, PaperPlaneIcon, PlusIcon, ReaderIcon } from "@radix-ui/react-icons";
 import { KeyboardInput, MobileScroll } from "../mobile";
 import { formatMinutes } from "../model";
 import { locale, t } from "../i18n";
@@ -9,7 +9,9 @@ import type { ShoppingApp } from "./useShoppingApp";
 
 export function PostScreen({ app }: { app: ShoppingApp }) {
   const { feed, keyboard } = app;
-  const { post } = feed;
+  const { post, translation } = feed;
+  // A recipe in another language can be shown translated; the original stays one tap away.
+  const foreign = post !== null && post.lang !== app.lang;
   const date = (time: number) => new Date(time).toLocaleDateString(locale(), { day: "numeric", month: "long" });
   return (
     <MobileScroll className="app-screen">
@@ -26,8 +28,13 @@ export function PostScreen({ app }: { app: ShoppingApp }) {
             : <div className="post-loading" aria-busy="true"><span className="feed-card-skeleton post-photo" /></div>
         ) : <>
           <RecipePhoto id={post.photo} className="post-photo" fallback={<span className="post-photo post-photo-empty"><ReaderIcon /></span>} />
-          <h1 className="post-title">{post.name}</h1>
+          <h1 className="post-title">{translation?.name ?? post.name}</h1>
           <p className="post-author">{post.mine ? t("Ваш рецепт · {date}", { date: date(post.createdAt) }) : t("{name} · {date}", { name: post.author, date: date(post.createdAt) })}</p>
+          {foreign && feed.translatable && (
+            <button className="translate-button" disabled={feed.translating} onClick={() => void feed.translate()}>
+              <GlobeIcon /> {feed.translating ? t("Переводим…") : translation ? t("Переведено ИИ · показать оригинал") : t("Перевести")}
+            </button>
+          )}
           {post.mine && post.status === "hidden" && <p className="form-error">{t("Рецепт скрыт после жалоб и ждёт проверки модератора. Другие его пока не видят.")}</p>}
 
           <div className="post-votes">
@@ -43,7 +50,7 @@ export function PostScreen({ app }: { app: ShoppingApp }) {
           <section className="post-section">
             <h2>{t("Ингредиенты")} <span>{post.ingredients.length}</span></h2>
             <ul className="post-ingredients">
-              {post.ingredients.map((ingredient, index) => <li key={index}><span>{ingredient.name}</span><small>{[ingredient.quantity, t(ingredient.unit)].filter(Boolean).join(" ")}</small></li>)}
+              {post.ingredients.map((ingredient, index) => <li key={index}><span>{translation?.ingredients[index] ?? ingredient.name}</span><small>{[ingredient.quantity, t(ingredient.unit)].filter(Boolean).join(" ")}</small></li>)}
             </ul>
           </section>
 
@@ -51,7 +58,7 @@ export function PostScreen({ app }: { app: ShoppingApp }) {
             <section className="post-section">
               <h2>{t("Как готовить")}</h2>
               <ol className="post-steps">
-                {post.steps.map((step, index) => <li key={step.id}><span className="post-step-number">{index + 1}</span><p>{step.text}{step.minutes ? <small> · {formatMinutes(step.minutes)}</small> : null}</p></li>)}
+                {post.steps.map((step, index) => <li key={step.id}><span className="post-step-number">{index + 1}</span><p>{translation?.steps[index] ?? step.text}{step.minutes ? <small> · {formatMinutes(step.minutes)}</small> : null}</p></li>)}
               </ol>
             </section>
           )}

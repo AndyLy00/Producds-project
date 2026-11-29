@@ -1,7 +1,8 @@
 // The recipe feed: recipes people published, with votes, comments and reports.
 //   list           { query?, category?, sort?, lang?, page?, liked? } -> { posts, more }   (no account needed;
 //                  liked: only the posts the user gave a thumbs up, the latest first, in every language)
-//   get            { id }                      -> { post, comments }               (no account needed)
+//   get            { id }                      -> { post, comments, translatable } (no account needed)
+//   translate      { id, lang }                -> { translation: { name, ingredients, steps } }   (api/_translate.js)
 //   me                                         -> { name, rulesAccepted, banned }
 //   profile        { name, acceptRules }       -> the same as "me"; needed before publishing or commenting
 //   publish        { recipeId, recipe, category, lang } -> { post }   one post per recipe; publishing again updates it
@@ -16,7 +17,8 @@
 //   mine                                       -> { posts: [{ id, recipeId, status, category, likes, dislikes, comments }] }
 //                  the author's own posts with how people rated them   which of the user's recipes are published
 // Moderation of what is reported: api/admin.js.
-import { HttpError, authenticate, database, json, preflight, readJson, route, takeAttempt, randomToken } from "./_lib.js";
+import { HttpError, authenticate, clientAddress, database, json, preflight, readJson, route, takeAttempt, randomToken } from "./_lib.js";
+import { translateRecipe, translationEnabled } from "./_translate.js";
 import { languageOf } from "./_i18n.js";
 import { cleanRecipeContent } from "./_clean.js";
 import {
@@ -115,7 +117,25 @@ const actions = {
       .limit(200)
       .toArray();
     const [names, myVotes] = await Promise.all([namesOf(db, [post.authorId, ...comments.map((comment) => comment.authorId)]), votesOf(db, user?._id, [post._id])]);
-    return json(200, { post: postDetails(post, names, myVotes, user?._id), comments: comments.map((comment) => commentView(comment, names, user?._id)) });
+    return json(200, { post: postDetails(post, names, myVotes, user?._id), comments: comments.map((comment) => commentView(comment, names, user?._id)), translatable: translationEnabled() });
+  },
+
+  // A kept translation is given at once; a new one counts against the person's and the app's limits.
+  async translate(request, body, db) {
+    if (!translationEnabled()) throw new HttpError(503, "Перевод пока не настроен.");
+    if (!LANGUAGES.includes(body.lang)) throw new HttpError(400, "Некорректный запрос.");
+    const user = await optionalUser(request);
+    const post = await visiblePost(db, user, body.id);
+    if (post.lang === body.lang) throw new HttpError(400, "Некорректный запрос.");
+    const translations = db.collection("translations");
+    const _id = `${post._id}:${body.lang}`;
+    const kept = await translations.findOne({ _id });
+    if (kept && kept.sourceUpdatedAt >= post.updatedAt.getTime()) return json(200, { translation: { name: kept.name, ingredients: kept.ingredients, steps: kept.steps } });
+    await takeAttempt(user ? `translate:${user._id}` : `translate:ip:${clientAddress(request)}`, 40, HOUR);
+    await takeAttempt("translate:all", Number(process.env.GEMINI_DAILY_LIMIT) || 800, DAY);
+    const translation = await translateRecipe(post, body.lang);
+    await translations.replaceOne({ _id }, { postId: post._id, lang: body.lang, sourceUpdatedAt: post.updatedAt.getTime(), ...translation, at: new Date() }, { upsert: true });
+    return json(200, { translation });
   },
 
   async me(request) {

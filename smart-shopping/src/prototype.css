@@ -792,3 +792,8 @@
 /* How people rated a published recipe, shown to its author. */
 .recipe-rating { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; color: var(--muted); font-weight: 650; }
 .recipe-rating svg { width: 11px; height: 11px; margin-left: 5px; }
+
+/* "Translate" on a recipe from the feed in another language (api/_translate.js). */
+.translate-button { display: inline-flex; align-items: center; gap: 6px; margin: -4px 0 12px; padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--white); color: var(--green); font-size: 12px; font-weight: 700; }
+.translate-button svg { width: 14px; height: 14px; }
+.translate-button:disabled { opacity: 0.6; }

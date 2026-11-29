@@ -107,6 +107,7 @@ export async function database() {
     db.collection("reports").createIndex({ reporterId: 1 }),
     db.collection("reports").createIndex({ postId: 1 }),
     db.collection("modlog").createIndex({ at: -1 }),
+    db.collection("translations").createIndex({ postId: 1 }),
   ]);
   await indexesReady;
   return db;

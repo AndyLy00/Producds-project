@@ -42,6 +42,9 @@ export const serverTexts = {
   "Сервер временно недоступен. Попробуйте позже.": { en: "The server is temporarily unavailable. Please try later.", ro: "Serverul este temporar indisponibil. Încercați mai târziu." },
 
   // Recipe feed (api/feed.js, api/admin.js).
+  "Перевод пока не настроен.": { en: "Translation is not set up yet.", ro: "Traducerea nu este configurată încă." },
+  "Не удалось перевести. Попробуйте позже.": { en: "Could not translate. Please try later.", ro: "Nu s-a putut traduce. Încercați mai târziu." },
+  "Переводов сегодня слишком много. Попробуйте завтра.": { en: "Too many translations today. Try again tomorrow.", ro: "Prea multe traduceri astăzi. Încercați mâine." },
   "Вы не можете публиковать в ленте: аккаунт заблокирован модератором.": { en: "You cannot post in the feed: your account was blocked by a moderator.", ro: "Nu puteți publica în flux: contul a fost blocat de un moderator." },
   "Укажите имя для ленты и примите правила.": { en: "Choose a name for the feed and accept the rules.", ro: "Alegeți un nume pentru flux și acceptați regulile." },
   "Рецепт не найден. Возможно, его сняли с публикации.": { en: "Recipe not found. It may have been unpublished.", ro: "Rețeta nu a fost găsită. Poate a fost retrasă." },
