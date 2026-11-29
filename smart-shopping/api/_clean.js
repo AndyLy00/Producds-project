@@ -42,6 +42,26 @@ function product(value) {
   };
 }
 
+function recipeSteps(values) {
+  return many(values, 60, (step) => ({
+    id: validId(step.id) ? step.id : "",
+    text: text(step.text, 1000),
+    ...(Number.isFinite(step.minutes) && step.minutes > 0 ? { minutes: Math.min(Math.round(step.minutes), 24 * 60) } : {}),
+  })).filter((step) => step.id);
+}
+
+// The recipe part of a publication in the feed (api/feed.js): the same fields as a recipe of the
+// profile, without its bookkeeping.
+export function cleanRecipeContent(value) {
+  if (!value || typeof value !== "object") return null;
+  return {
+    name: text(value.name, 120).trim(),
+    ingredients: many(value.ingredients, 100, product).filter((ingredient) => ingredient.name.trim()),
+    steps: recipeSteps(value.steps).filter((step) => step.text.trim()),
+    ...(validPhotoId(value.photo) ? { photo: value.photo } : {}),
+  };
+}
+
 export function cleanItem(value) {
   return {
     id: value.id,
@@ -122,11 +142,7 @@ export function cleanProfile(value) {
       name: text(recipe.name, 120),
       note: text(recipe.note, 5000),
       ingredients: many(recipe.ingredients, 100, product),
-      steps: many(recipe.steps, 60, (step) => ({
-        id: validId(step.id) ? step.id : "",
-        text: text(step.text, 1000),
-        ...(Number.isFinite(step.minutes) && step.minutes > 0 ? { minutes: Math.min(Math.round(step.minutes), 24 * 60) } : {}),
-      })).filter((step) => step.id),
+      steps: recipeSteps(recipe.steps),
       ...(validPhotoId(recipe.photo) ? { photo: recipe.photo } : {}),
       updatedAt: stamp(recipe.updatedAt),
       ...tombstone(recipe),

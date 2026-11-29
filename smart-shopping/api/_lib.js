@@ -94,6 +94,19 @@ export async function database() {
     db.collection("photos").createIndex({ owner: 1, createdAt: 1 }),
     // Unique over the array's values: an account can be in one family only.
     db.collection("families").createIndex({ members: 1 }, { unique: true }),
+    // The recipe feed (api/feed.js, api/_feed.js).
+    db.collection("posts").createIndex({ authorId: 1, recipeId: 1 }, { unique: true }),
+    db.collection("posts").createIndex({ status: 1, lang: 1, rank: -1 }),
+    db.collection("posts").createIndex({ status: 1, lang: 1, createdAt: -1 }),
+    db.collection("posts").createIndex({ words: 1 }),
+    db.collection("comments").createIndex({ postId: 1, createdAt: 1 }),
+    db.collection("comments").createIndex({ authorId: 1 }),
+    db.collection("votes").createIndex({ postId: 1, value: 1 }),
+    db.collection("votes").createIndex({ userId: 1 }),
+    db.collection("reports").createIndex({ open: 1, createdAt: -1 }),
+    db.collection("reports").createIndex({ reporterId: 1 }),
+    db.collection("reports").createIndex({ postId: 1 }),
+    db.collection("modlog").createIndex({ at: -1 }),
   ]);
   await indexesReady;
   return db;

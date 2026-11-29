@@ -30,6 +30,7 @@ import {
 } from "./_lib.js";
 import { languageOf, tr } from "./_i18n.js";
 import { leaveFamily } from "./_family.js";
+import { removeFeedOf } from "./_feed.js";
 import { MAX_DEVICES, pushEnabled } from "./_push.js";
 
 const MINUTE = 60;
@@ -176,6 +177,8 @@ const actions = {
     }
     const db = await database();
     await leaveFamily(db, user._id);
+    // What the account published, commented and voted in the recipe feed goes too.
+    await removeFeedOf(db, user._id);
     await db.collection("lists").updateMany({ members: user._id }, { $pull: { members: user._id }, $set: { serverUpdatedAt: Date.now() } });
     await Promise.all([
       db.collection("lists").deleteMany({ members: { $size: 0 } }),

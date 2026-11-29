@@ -41,6 +41,30 @@ export const serverTexts = {
   "Сервер занят. Попробуйте ещё раз.": { en: "The server is busy. Please try again.", ro: "Serverul este ocupat. Încercați din nou." },
   "Сервер временно недоступен. Попробуйте позже.": { en: "The server is temporarily unavailable. Please try later.", ro: "Serverul este temporar indisponibil. Încercați mai târziu." },
 
+  // Recipe feed (api/feed.js, api/admin.js).
+  "Вы не можете публиковать в ленте: аккаунт заблокирован модератором.": { en: "You cannot post in the feed: your account was blocked by a moderator.", ro: "Nu puteți publica în flux: contul a fost blocat de un moderator." },
+  "Укажите имя для ленты и примите правила.": { en: "Choose a name for the feed and accept the rules.", ro: "Alegeți un nume pentru flux și acceptați regulile." },
+  "Рецепт не найден. Возможно, его сняли с публикации.": { en: "Recipe not found. It may have been unpublished.", ro: "Rețeta nu a fost găsită. Poate a fost retrasă." },
+  "Комментарий не найден.": { en: "Comment not found.", ro: "Comentariul nu a fost găsit." },
+  "Имя для ленты — от 2 до 40 символов.": { en: "The name for the feed must be 2 to 40 characters long.", ro: "Numele pentru flux trebuie să aibă între 2 și 40 de caractere." },
+  "Не указывайте почту в имени — его видят все.": { en: "Do not put an email address in your name — everyone sees it.", ro: "Nu puneți adresa de e-mail în nume — toată lumea îl vede." },
+  "Чтобы публиковать, примите правила ленты.": { en: "Accept the feed rules to post.", ro: "Acceptați regulile fluxului pentru a publica." },
+  "Дайте рецепту название.": { en: "Give the recipe a name.", ro: "Dați un nume rețetei." },
+  "Добавьте в рецепт хотя бы один ингредиент.": { en: "Add at least one ingredient to the recipe.", ro: "Adăugați cel puțin un ingredient în rețetă." },
+  "Выберите, что это за блюдо.": { en: "Choose what kind of dish it is.", ro: "Alegeți ce fel de preparat este." },
+  "Фото ещё не загрузилось. Попробуйте через минуту.": { en: "The photo has not uploaded yet. Try again in a minute.", ro: "Fotografia nu s-a încărcat încă. Încercați peste un minut." },
+  "Этот рецепт удалён модератором и не может быть опубликован снова.": { en: "This recipe was removed by a moderator and cannot be published again.", ro: "Această rețetă a fost eliminată de un moderator și nu poate fi publicată din nou." },
+  "За свой рецепт голосовать нельзя.": { en: "You cannot vote for your own recipe.", ro: "Nu puteți vota propria rețetă." },
+  "Напишите комментарий.": { en: "Write a comment.", ro: "Scrieți un comentariu." },
+  "Комментарий длиннее {max} символов.": { en: "The comment is longer than {max} characters.", ro: "Comentariul depășește {max} caractere." },
+  "Выберите причину жалобы.": { en: "Choose a reason for the report.", ro: "Alegeți motivul raportării." },
+  "На себя пожаловаться нельзя.": { en: "You cannot report yourself.", ro: "Nu vă puteți raporta pe dumneavoastră." },
+  "Себя скрыть нельзя.": { en: "You cannot hide yourself.", ro: "Nu vă puteți ascunde pe dumneavoastră." },
+  "Скрыто слишком много авторов.": { en: "Too many authors are hidden.", ro: "Sunt ascunși prea mulți autori." },
+  "Нет доступа.": { en: "Access denied.", ro: "Acces interzis." },
+  "Не найдено.": { en: "Not found.", ro: "Nu a fost găsit." },
+  "Нельзя заблокировать себя.": { en: "You cannot block yourself.", ro: "Nu vă puteți bloca pe dumneavoastră." },
+
   // Emails.
   "Код подтверждения: {code}": { en: "Confirmation code: {code}", ro: "Cod de confirmare: {code}" },
   "Здравствуйте!\n\nВаш код для подтверждения почты в приложении «Корзина»: {code}\n\nКод действует {minutes} минут. Если вы не создавали аккаунт, просто проигнорируйте это письмо.": {
