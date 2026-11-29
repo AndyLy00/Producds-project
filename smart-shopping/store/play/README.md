@@ -9,9 +9,9 @@
 | Название пакета | `io.github.andyly00.korzina` |
 | Категория | Покупки (Shopping) |
 | Есть реклама | **Да** (Google AdMob) |
-| Политика конфиденциальности | https://korzina-peach.vercel.app/privacy |
-| Удаление аккаунта (ссылка) | https://korzina-peach.vercel.app/privacy#delete |
-| Сайт | https://korzina-peach.vercel.app |
+| Политика конфиденциальности | https://korzina.moldonyan.top/privacy |
+| Удаление аккаунта (ссылка) | https://korzina.moldonyan.top/privacy#delete |
+| Сайт | https://korzina.moldonyan.top |
 | Иконка | `icon-512.png` |
 | Обложка (1024×500) | `ru/feature-graphic.png`, `en/…`, `ro/…` |
 | Скриншоты телефона (1080×2160) | `ru/1-lists.png` … `5-family.png`, так же для `en` и `ro` |

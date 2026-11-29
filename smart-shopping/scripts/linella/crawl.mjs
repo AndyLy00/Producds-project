@@ -13,7 +13,7 @@ import { pathToFileURL } from "node:url";
 import { isChallenge, lastPage, languagePrefix, parseCards, parseCategories } from "./parse.mjs";
 
 export const BASE = "https://linella.md";
-export const USER_AGENT = "KorzinaPriceBot/1.0 (+https://korzina-peach.vercel.app/privacy)";
+export const USER_AGENT = "KorzinaPriceBot/1.0 (+https://korzina.moldonyan.top/privacy)";
 const LANGUAGES = ["ru", "ro"];
 const MAX_PAGES = 400;
 
