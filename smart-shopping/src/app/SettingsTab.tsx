@@ -40,7 +40,7 @@ export function SettingsTab({ app }: { app: ShoppingApp }) {
     {cloud.email && (
       <section className="settings-group"><p className="settings-label">{t("ЛЕНТА РЕЦЕПТОВ")}</p>
         <div className="settings-stack">
-          <button className="setting-row" onClick={() => app.openSheet({ kind: "feed-profile" })}><span className="setting-icon"><IdCardIcon /></span><span><b>{app.feed.me?.name || t("Имя в ленте")}</b><small>{app.feed.me?.name ? t("Так вас видят в ленте. Почту никто не видит") : t("Нужно, чтобы публиковать и комментировать")}</small></span><ChevronRightIcon /></button>
+          <button className="setting-row" onClick={() => app.openSheet({ kind: "feed-profile" })}><span className="setting-icon"><IdCardIcon /></span><span><b>{app.feed.me?.name || t("Имя в ленте")}</b><small>{app.feed.me?.name ? t("Так вас видят в ленте. Почту никто не видит") : t("Нужно, чтобы публиковать и комментировать")}</small>{app.feed.myLikes > 0 && <small className="recipe-published">{t("Ваши рецепты понравились: {count}", { count: app.feed.myLikes })}</small>}</span><ChevronRightIcon /></button>
           <button className="setting-row" onClick={() => app.openSheet({ kind: "hidden-authors" })}><span className="setting-icon"><EyeNoneIcon /></span><span><b>{t("Скрытые авторы")}</b><small>{t("Их рецепты и комментарии вам не показываются")}</small></span><ChevronRightIcon /></button>
         </div>
       </section>

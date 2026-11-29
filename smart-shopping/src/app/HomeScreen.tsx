@@ -1,13 +1,13 @@
 // The tabs shown when no list is open: lists, the recipe feed, recipes, favorites and settings.
 // History is not in the navigation: it opens from the lists.
-import { ArchiveIcon, ArrowLeftIcon, BackpackIcon, BellIcon, CalendarIcon, ChevronRightIcon, ClockIcon, Cross2Icon, DotsHorizontalIcon, GearIcon, HomeIcon, PlayIcon, PlusIcon, ReaderIcon, StackIcon, StarFilledIcon, StarIcon, UpdateIcon } from "@radix-ui/react-icons";
+import { ArchiveIcon, ArrowLeftIcon, BackpackIcon, ChatBubbleIcon, BellIcon, CalendarIcon, ChevronRightIcon, ClockIcon, Cross2Icon, DotsHorizontalIcon, GearIcon, HomeIcon, PlayIcon, PlusIcon, ReaderIcon, StackIcon, StarFilledIcon, StarIcon, UpdateIcon } from "@radix-ui/react-icons";
 import type { CSSProperties } from "react";
 import { useAdBanner } from "../ads";
 import { MobileScroll } from "../mobile";
 import { alive, formatMinutes, formatRepeat, progress, stepsOf, toProduct, totalMinutes } from "../model";
 import { FeedTab } from "./FeedTab";
 import { SettingsTab } from "./SettingsTab";
-import { EmptyState, ListBadges, NavButton, RecipePhoto } from "./ui";
+import { EmptyState, ListBadges, NavButton, RecipePhoto, ThumbDownIcon, ThumbUpIcon } from "./ui";
 import type { ShoppingApp } from "./useShoppingApp";
 import { locale, t } from "../i18n";
 
@@ -65,10 +65,12 @@ function RecipesTab({ app }: { app: ShoppingApp }) {
     {recipes.length ? <div className="history-list">{recipes.map((recipe) => {
       const steps = stepsOf(recipe);
       const minutes = totalMinutes(steps);
+      // A published recipe shows how people rated it in the feed.
+      const published = app.feed.postOf(recipe.id);
       const details = [recipe.ingredients.map((entry) => entry.name).join(", ") || t("Без ингредиентов"), steps.length ? t("{length} шаг.", { length: steps.length }) : "", minutes ? formatMinutes(minutes) : ""].filter(Boolean).join(" · ");
       return (
         <div className="history-row recipe-row" key={recipe.id}>
-          <button className="favorite-row-main" onClick={() => app.openRecipe(recipe)}><RecipePhoto id={recipe.photo} className="recipe-thumb" fallback={<span className="history-icon"><ReaderIcon /></span>} /><span><b>{recipe.name}</b><small>{details}</small>{app.feed.postOf(recipe.id) && <small className="recipe-published"><StackIcon /> {t("В ленте")}</small>}</span></button>
+          <button className="favorite-row-main" onClick={() => app.openRecipe(recipe)}><RecipePhoto id={recipe.photo} className="recipe-thumb" fallback={<span className="history-icon"><ReaderIcon /></span>} /><span><b>{recipe.name}</b><small>{details}</small>{published && <small className="recipe-published"><StackIcon /> {t("В ленте")}<span className="recipe-rating"><ThumbUpIcon /> {published.likes}<ThumbDownIcon /> {published.dislikes}<ChatBubbleIcon /> {published.comments}</span></small>}</span></button>
           {steps.length > 0 && <button className="recipe-cook" aria-label={t("Готовить {name}", { name: recipe.name })} onClick={() => app.startCooking(recipe)}><PlayIcon /></button>}
           <button className="history-repeat" onClick={() => app.addToSomeList(recipe.name, recipe.ingredients)}>{t("В список")}</button>
         </div>

@@ -130,6 +130,10 @@ test("votes: one per person, changeable, not for one's own recipe; they order Po
   await feed({ action: "vote", id: plain, value: -1 }, { token: c });
   const popular = await listNames({ query: "пирог" }, { token: a });
   assert.ok(popular.indexOf("Хороший пирог") < popular.indexOf("Обычный пирог"));
+  // The author sees how their recipes were rated.
+  const mine = (await feed({ action: "mine" }, { token: author })).body.posts;
+  assert.deepEqual(mine.map((post) => [post.likes, post.dislikes]).sort(), [[0, 1], [2, 0]]);
+
   // What the user liked, the latest like first; a vote taken back leaves it.
   assert.deepEqual((await feed({ action: "list", liked: true }, { token: c })).body.posts.map((post) => post.name), ["Хороший пирог"]);
   await feed({ action: "vote", id: plain, value: 1 }, { token: c });

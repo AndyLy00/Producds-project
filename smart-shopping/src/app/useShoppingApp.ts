@@ -118,6 +118,7 @@ export function useShoppingApp() {
     signedIn: Boolean(cloud.email),
     lang,
     active: tab === "feed",
+    showsOwn: tab === "recipes" || tab === "settings",
     feedCall: cloud.feedCall,
     flush: cloud.flush,
     notify,

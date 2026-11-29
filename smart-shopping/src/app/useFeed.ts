@@ -21,7 +21,8 @@ export type PostDetails = PostCard & { recipeId: string; ingredients: Product[];
 export type FeedComment = { id: string; text: string; author: string; mine: boolean; createdAt: number };
 export type FeedMe = { name: string; rulesAccepted: boolean; banned: boolean };
 export type HiddenAuthor = { id: string; name: string };
-type MyPost = { id: string; recipeId: string; status: string; category: FeedCategory };
+// The user's own posts, with how people rated them.
+type MyPost = { id: string; recipeId: string; status: string; category: FeedCategory; likes: number; dislikes: number; comments: number };
 
 export function categoryName(category: FeedFilter) {
   switch (category) {
@@ -53,6 +54,8 @@ type Deps = {
   signedIn: boolean;
   lang: string;
   active: boolean;
+  // A screen with the user's own recipes is open: their ratings are fetched again.
+  showsOwn: boolean;
   feedCall: <T>(body: Record<string, unknown>) => Promise<T>;
   flush: () => Promise<unknown>;
   notify: (text: string) => void;
@@ -71,7 +74,7 @@ const isStatus = (error: unknown, status: number) => typeof error === "object" &
 export function useFeed(deps: Deps) {
   const depsRef = useRef(deps);
   depsRef.current = deps;
-  const { signedIn, lang, active } = deps;
+  const { signedIn, lang, active, showsOwn } = deps;
 
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<FeedFilter>("all");
@@ -151,7 +154,7 @@ export function useFeed(deps: Deps) {
       // Shown again on the next try; the feed itself still works.
     }
   }, [call]);
-  useEffect(() => { void refreshMine(); }, [signedIn, refreshMine]);
+  useEffect(() => { void refreshMine(); }, [signedIn, showsOwn, refreshMine]);
 
   // --- One post ----------------------------------------------------------------------------------
 
@@ -167,6 +170,7 @@ export function useFeed(deps: Deps) {
   }, [call]);
 
   function openPost(id: string) {
+    commentWaiting.current = false;
     setOpenId(id);
     setPost(null);
     setComments([]);
@@ -175,6 +179,7 @@ export function useFeed(deps: Deps) {
   }
 
   function closePost() {
+    commentWaiting.current = false;
     setOpenId(null);
     setPost(null);
     setComments([]);
@@ -212,11 +217,22 @@ export function useFeed(deps: Deps) {
     return !me?.name || !me.rulesAccepted;
   }
 
+  // A comment written before choosing a name goes out once the name is saved.
+  const commentWaiting = useRef(false);
+  useEffect(() => {
+    if (!commentWaiting.current || needsProfile()) return;
+    commentWaiting.current = false;
+    void sendComment();
+  }, [me]);
+
   async function sendComment() {
     const { signedIn: canComment, askToSignIn, notify, openSheet } = depsRef.current;
     if (!post || !commentText.trim()) return;
     if (!canComment) return askToSignIn(t("Войдите, чтобы комментировать."));
-    if (needsProfile()) return openSheet({ kind: "feed-profile" });
+    if (needsProfile()) {
+      commentWaiting.current = true;
+      return openSheet({ kind: "feed-profile" });
+    }
     setSending(true);
     try {
       const { comment } = await call<{ comment: FeedComment }>({ action: "comment", id: post.id, text: commentText });
@@ -224,8 +240,10 @@ export function useFeed(deps: Deps) {
       setCommentText("");
       patchPost(post.id, { comments: post.comments + 1 });
     } catch (failure) {
-      if (isStatus(failure, 428)) openSheet({ kind: "feed-profile" });
-      else notify(errorMessage(failure));
+      if (isStatus(failure, 428)) {
+        commentWaiting.current = true;
+        openSheet({ kind: "feed-profile" });
+      } else notify(errorMessage(failure));
     } finally {
       setSending(false);
     }
@@ -280,6 +298,8 @@ export function useFeed(deps: Deps) {
   // --- The user's own recipes -------------------------------------------------------------------
 
   const postOf = (recipeId: string) => myPosts.find((entry) => entry.recipeId === recipeId) ?? null;
+  // How many thumbs up all the user's recipes got.
+  const myLikes = myPosts.reduce((sum, entry) => sum + entry.likes, 0);
 
   function startPublish(recipe: Recipe) {
     const { signedIn: canPublish, askToSignIn, openSheet } = depsRef.current;
@@ -303,7 +323,7 @@ export function useFeed(deps: Deps) {
         action: "publish", recipeId: recipe.id, category: publishForm.category, lang: depsRef.current.lang,
         recipe: { name: recipe.name, ingredients: recipe.ingredients, steps: recipe.steps ?? [], ...(recipe.photo ? { photo: recipe.photo } : {}) },
       });
-      setMyPosts((previous) => [...previous.filter((entry) => entry.recipeId !== recipe.id), { id: published.id, recipeId: recipe.id, status: published.status, category: published.category }]);
+      setMyPosts((previous) => [...previous.filter((entry) => entry.recipeId !== recipe.id), { id: published.id, recipeId: recipe.id, status: published.status, category: published.category, likes: published.likes, dislikes: published.dislikes, comments: published.comments }]);
       refresh();
     }, () => {
       closeSheet();
@@ -364,7 +384,7 @@ export function useFeed(deps: Deps) {
     query, setQuery, filter, setFilter, sort, setSort, allLanguages, setAllLanguages, liked, showLiked,
     posts, more, loading, error, loadMore, refresh,
     openId, post, comments, postError, commentText, setCommentText, sending, openPost, closePost, reloadPost: () => openId && void loadPost(openId),
-    me, needsProfile, hidden, loadHidden, unhideAuthor, publishForm, setPublishForm, postOf,
+    me, needsProfile, hidden, loadHidden, unhideAuthor, publishForm, setPublishForm, postOf, myLikes, refreshMine,
     vote, sendComment, deleteComment, report, hideAuthor, startPublish, publish, unpublish, saveProfile, saveToMine, toList,
   };
 }

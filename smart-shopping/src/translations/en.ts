@@ -625,6 +625,7 @@ const en: Record<string, string> = {
   "Рецепт снят с публикации": "The recipe is unpublished",
   "Имя в ленте сохранено": "Name in the feed saved",
   "Рецепт сохранён в «Мои рецепты»": "The recipe is saved to “My recipes”",
+  "Ваши рецепты понравились: {count}": "Your recipes were liked: {count}",
 };
 
 export default en;

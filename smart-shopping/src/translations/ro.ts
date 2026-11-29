@@ -625,6 +625,7 @@ const ro: Record<string, string> = {
   "Рецепт снят с публикации": "Rețeta a fost retrasă",
   "Имя в ленте сохранено": "Numele din flux a fost salvat",
   "Рецепт сохранён в «Мои рецепты»": "Rețeta a fost salvată în „Rețetele mele”",
+  "Ваши рецепты понравились: {count}": "Rețetele dvs. au fost apreciate: {count}",
 };
 
 export default ro;

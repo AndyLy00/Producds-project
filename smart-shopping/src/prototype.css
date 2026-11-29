@@ -725,6 +725,8 @@
 
 /* A recipe from the feed. */
 .post-screen .list-heading-row { margin-bottom: 14px; }
+/* The dish's photo is the picture here; the tomatoes would sit under the menu button. */
+.post-screen .list-heading-row::after { display: none; }
 .post-screen .list-heading-copy { flex: 1; }
 .post-photo { display: block; width: 100%; height: 220px; border-radius: 20px; object-fit: cover; background: var(--paper-deep); }
 .post-photo-empty { display: grid; place-items: center; color: var(--green); opacity: 0.6; }
@@ -786,3 +788,7 @@
   .feed-card-photo { height: 120px; }
   .post-photo { height: 150px; }
 }
+
+/* How people rated a published recipe, shown to its author. */
+.recipe-rating { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; color: var(--muted); font-weight: 650; }
+.recipe-rating svg { width: 11px; height: 11px; margin-left: 5px; }

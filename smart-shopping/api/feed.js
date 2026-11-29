@@ -13,7 +13,8 @@
 //   hide-author    { kind: post | comment, id } -> { ok }   the author's posts and comments stop showing
 //   unhide-author  { authorId }                -> { ok }
 //   hidden-authors                             -> { authors: [{ id, name }] }
-//   mine                                       -> { posts: [{ id, recipeId, status, category }] }   which of the user's recipes are published
+//   mine                                       -> { posts: [{ id, recipeId, status, category, likes, dislikes, comments }] }
+//                  the author's own posts with how people rated them   which of the user's recipes are published
 // Moderation of what is reported: api/admin.js.
 import { HttpError, authenticate, database, json, preflight, readJson, route, takeAttempt, randomToken } from "./_lib.js";
 import { languageOf } from "./_i18n.js";
@@ -267,8 +268,8 @@ const actions = {
 
   async mine(request, body, db) {
     const user = await required(request);
-    const posts = await db.collection("posts").find({ authorId: user._id }, { projection: { recipeId: 1, status: 1, category: 1 } }).toArray();
-    return json(200, { posts: posts.map((post) => ({ id: post._id, recipeId: post.recipeId, status: post.status, category: post.category })) });
+    const posts = await db.collection("posts").find({ authorId: user._id }, { projection: { recipeId: 1, status: 1, category: 1, likes: 1, dislikes: 1, comments: 1 } }).toArray();
+    return json(200, { posts: posts.map((post) => ({ id: post._id, recipeId: post.recipeId, status: post.status, category: post.category, likes: post.likes, dislikes: post.dislikes, comments: post.comments })) });
   },
 
   async "hidden-authors"(request, body, db) {
