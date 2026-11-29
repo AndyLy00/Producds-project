@@ -210,7 +210,7 @@ const productImages: Record<string, string> = {
 // A picture for a common product, when there is one.
 export function productImage(name: string) {
   const image = productImages[name.trim().toLocaleLowerCase()];
-  return image ? `/assets/app/items/${image}.png` : undefined;
+  return image ? `/assets/app/items/${image}.webp` : undefined;
 }
 
 export function newItem(product: Product, order: number, now = Date.now()): ShoppingItem {

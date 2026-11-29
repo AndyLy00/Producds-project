@@ -21,9 +21,9 @@ test("every product picture exists", () => {
 });
 
 test("names are matched whatever the case and spaces, and only whole names", () => {
-  assert.equal(productImage("  Бананы "), "/assets/app/items/bananas.png");
-  assert.equal(productImage("Cartofi"), "/assets/app/items/potatoes.png");
-  assert.equal(productImage("Buckwheat"), "/assets/app/items/buckwheat.png");
+  assert.equal(productImage("  Бананы "), "/assets/app/items/bananas.webp");
+  assert.equal(productImage("Cartofi"), "/assets/app/items/potatoes.webp");
+  assert.equal(productImage("Buckwheat"), "/assets/app/items/buckwheat.webp");
   // Black pepper is "перец" too: it gets no picture rather than the wrong one.
   assert.equal(productImage("перец"), undefined);
   assert.equal(productImage("банановый хлеб"), undefined);

@@ -40,9 +40,12 @@ function androidApp(): Plugin {
       }
     },
     async closeBundle() {
-      // The Android app link file (.well-known) and the site's own pages (privacy policy, feed rules,
-      // the moderators' admin page) only matter on the site.
-      const unused = outDir.endsWith("android") ? [...unusedInApp, ".well-known", "privacy.html", "rules.html", "admin.html"] : unusedInApp;
+      // The Android app link file (.well-known), the site's own pages (privacy policy, feed rules,
+      // the moderators' admin page) and its icons (the app has its own launcher icon) only matter
+      // on the site.
+      const unused = outDir.endsWith("android")
+        ? [...unusedInApp, ".well-known", "privacy.html", "rules.html", "admin.html", "assets/app/icon-192.png", "assets/app/icon-512.png"]
+        : unusedInApp;
       await Promise.all(unused.map((path) => rm(`${outDir}/${path}`, { recursive: true, force: true })));
     },
   };
