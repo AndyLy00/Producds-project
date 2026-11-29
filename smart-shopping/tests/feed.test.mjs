@@ -76,6 +76,19 @@ test("search words: lower case, ё as е, and the shared part of a word's forms"
   assert.deepEqual(searchFilter("  "), {});
 });
 
+test("taking part needs a confirmed email: unconfirmed accounts cannot vote, report, comment or publish", { skip }, async () => {
+  const author = await person("Автор рецепта");
+  const id = (await publish(author, "conf", recipe("Компот"))).body.post.id;
+  const created = await call(api.auth, { action: "register", email: `unconfirmed${++people}@example.com`, password: "long-enough" });
+  const token = created.body.token;
+  assert.equal((await feed({ action: "vote", id, value: 1 }, { token })).status, 403);
+  assert.equal((await feed({ action: "report", kind: "post", id, reason: "spam" }, { token })).status, 403);
+  await feed({ action: "profile", name: "Без почты", acceptRules: true }, { token });
+  assert.equal((await feed({ action: "comment", id, text: "Привет" }, { token })).status, 403);
+  assert.equal((await publish(token, "x", recipe("Чужое"))).status, 403);
+  assert.equal((await feed({ action: "get", id }, { token })).status, 200, "reading is fine");
+});
+
 test("reading the feed needs no account; taking part needs a name and the rules", { skip }, async () => {
   assert.equal((await feed({ action: "list" })).status, 200);
   const token = await person();

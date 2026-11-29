@@ -42,6 +42,7 @@ export const serverTexts = {
   "Сервер временно недоступен. Попробуйте позже.": { en: "The server is temporarily unavailable. Please try later.", ro: "Serverul este temporar indisponibil. Încercați mai târziu." },
 
   // Recipe feed (api/feed.js, api/admin.js).
+  "Подтвердите почту в настройках, чтобы участвовать в ленте.": { en: "Confirm your email in Settings to take part in the feed.", ro: "Confirmați-vă e-mailul în Setări pentru a participa la flux." },
   "Добавьте хотя бы один продукт.": { en: "Add at least one product.", ro: "Adăugați cel puțin un produs." },
   "Перевод пока не настроен.": { en: "Translation is not set up yet.", ro: "Traducerea nu este configurată încă." },
   "Не удалось перевести. Попробуйте позже.": { en: "Could not translate. Please try later.", ro: "Nu s-a putut traduce. Încercați mai târziu." },

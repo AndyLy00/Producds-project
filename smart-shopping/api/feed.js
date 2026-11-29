@@ -53,10 +53,24 @@ function me(user) {
   return { name: user.publicName ?? "", rulesAccepted: Boolean(user.rulesAcceptedAt), banned: user.banned === true };
 }
 
-// Publishing and commenting need a name to show and agreement with the community rules.
-function mustTakePart(user) {
+// Votes, reports, comments and posts come only from accounts with a confirmed email: otherwise
+// anyone could make accounts on made-up addresses and, with three reports, hide any recipe or
+// pile up likes. (A Google sign-in confirms the address.)
+function mustBeConfirmed(user) {
+  if (!user.emailVerified) throw new HttpError(403, "Подтвердите почту в настройках, чтобы участвовать в ленте.");
   if (user.banned) throw new HttpError(403, "Вы не можете публиковать в ленте: аккаунт заблокирован модератором.");
+}
+
+// Publishing and commenting also need a name to show and agreement with the community rules.
+function mustTakePart(user) {
+  mustBeConfirmed(user);
   if (!user.publicName || !user.rulesAcceptedAt) throw new HttpError(428, "Укажите имя для ленты и примите правила.");
+}
+
+// Reading the feed needs no account, so it is limited per address: a stream of requests (the
+// "what can I cook" search looks through hundreds of recipes each time) cannot wear the server out.
+async function readingLimit(request) {
+  await takeAttempt(`feed-read:${clientAddress(request)}`, 300, 5 * 60);
 }
 
 // What a viewer must not see: hidden by reports or removed, by a banned author or by an author
@@ -84,6 +98,7 @@ async function authorOf(db, kind, id) {
 
 const actions = {
   async list(request, body, db) {
+    await readingLimit(request);
     const user = await optionalUser(request);
     const page = Math.min(Math.max(Math.floor(Number(body.page) || 0), 0), MAX_PAGES);
     const lang = LANGUAGES.includes(body.lang) ? body.lang : body.lang === "all" ? null : languageOf(request);
@@ -129,6 +144,7 @@ const actions = {
   },
 
   async get(request, body, db) {
+    await readingLimit(request);
     const user = await optionalUser(request);
     const post = await visiblePost(db, user, body.id);
     const comments = await db.collection("comments")
@@ -169,6 +185,7 @@ const actions = {
     // The feed never shows an email address, not even one typed as a name.
     if (name.includes("@")) throw new HttpError(400, "Не указывайте почту в имени — его видят все.");
     if (body.acceptRules !== true && !user.rulesAcceptedAt) throw new HttpError(400, "Чтобы публиковать, примите правила ленты.");
+    await takeAttempt(`feed-profile:${user._id}`, 20, HOUR);
     const set = { publicName: name, ...(user.rulesAcceptedAt ? {} : { rulesAcceptedAt: new Date() }) };
     await db.collection("users").updateOne({ _id: user._id }, { $set: set });
     return json(200, me({ ...user, ...set }));
@@ -227,7 +244,7 @@ const actions = {
 
   async vote(request, body, db) {
     const user = await required(request);
-    if (user.banned) throw new HttpError(403, "Вы не можете публиковать в ленте: аккаунт заблокирован модератором.");
+    mustBeConfirmed(user);
     const value = body.value === 1 || body.value === -1 ? body.value : body.value === 0 ? 0 : null;
     if (value === null) throw new HttpError(400, "Некорректный запрос.");
     const post = await visiblePost(db, user, body.id);
@@ -267,6 +284,7 @@ const actions = {
 
   async report(request, body, db) {
     const user = await required(request);
+    mustBeConfirmed(user);
     if (!REPORT_REASONS.includes(body.reason)) throw new HttpError(400, "Выберите причину жалобы.");
     const kind = body.kind === "comment" ? "comment" : "post";
     const target = await authorOf(db, kind, body.id);

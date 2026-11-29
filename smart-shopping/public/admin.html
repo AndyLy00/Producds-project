@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<!-- Only this page's own script and the site's own API and photos: even if something people wrote
+     ever reached the page as markup, it could not load or send anything elsewhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Модерация · Корзина</title>
 <!--
   Moderation of the recipe feed (api/admin.js), made for a computer screen.
