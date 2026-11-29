@@ -1,6 +1,6 @@
 // The recipe feed tab: search, collections, and the cards of published recipes
 // (state: src/app/useFeed.ts; server: api/feed.js).
-import { ChatBubbleIcon, HeartFilledIcon, MagnifyingGlassIcon, ReaderIcon } from "@radix-ui/react-icons";
+import { ChatBubbleIcon, CheckIcon, ChevronRightIcon, Cross2Icon, HeartFilledIcon, MagicWandIcon, MagnifyingGlassIcon, ReaderIcon } from "@radix-ui/react-icons";
 import { Fragment, useEffect, useRef } from "react";
 import { KeyboardInput } from "../mobile";
 import { useFeedAds } from "../ads";
@@ -43,6 +43,13 @@ export function PostStats({ post }: { post: PostCard }) {
   );
 }
 
+// "What can I cook?": everything is at hand, or what is left to buy.
+export function MissingNote({ missing }: { missing: string[] }) {
+  return missing.length
+    ? <small className="cook-note cook-note-buy">{t("Докупить: {list}", { list: missing.join(", ") })}</small>
+    : <small className="cook-note"><CheckIcon /> {t("Всё есть")}</small>;
+}
+
 function FeedCard({ app, post }: { app: ShoppingApp; post: PostCard }) {
   return (
     <button className="feed-card" onClick={() => app.feed.openPost(post.id)}>
@@ -53,6 +60,7 @@ function FeedCard({ app, post }: { app: ShoppingApp; post: PostCard }) {
       <span className="feed-card-body">
         <strong>{post.name}</strong>
         <small>{postMeta(post)}</small>
+        {post.missing && <MissingNote missing={post.missing} />}
         <PostStats post={post} />
       </span>
     </button>
@@ -76,13 +84,28 @@ export function FeedTab({ app }: { app: ShoppingApp }) {
       <button role="tab" aria-selected={feed.liked} className={feed.liked ? "feed-switch-on" : ""} onClick={() => feed.showLiked(true)}><HeartFilledIcon /> {t("Понравились")}</button>
     </div>
 
+    {!feed.liked && (feed.cooking ? (
+      <div className="cook-banner">
+        <MagicWandIcon />
+        <span><b>{t("Подходит к вашим продуктам")}</b><small>{feed.pantry.products.slice(0, 4).join(", ")}{feed.pantry.products.length > 4 ? ` +${feed.pantry.products.length - 4}` : ""}</small></span>
+        <button type="button" className="text-action" onClick={() => app.openSheet({ kind: "cook" })}>{t("Изменить")}</button>
+        <button type="button" className="cook-banner-close" aria-label={t("Показать всю ленту")} onClick={feed.stopCooking}><Cross2Icon /></button>
+      </div>
+    ) : (
+      <button className="cook-button" onClick={() => app.openSheet({ kind: "cook" })}>
+        <span className="cook-button-icon"><MagicWandIcon /></span>
+        <span><b>{t("Что приготовить из того, что есть?")}</b><small>{t("Отметьте продукты и технику — подберём рецепты")}</small></span>
+        <ChevronRightIcon />
+      </button>
+    ))}
+
     <div className="search-field feed-search"><MagnifyingGlassIcon /><KeyboardInput aria-label={t("Поиск рецептов")} placeholder={t("Блюдо или продукты: курица, рис…")} value={feed.query} onChange={(event) => feed.setQuery(event.target.value)} onBlur={() => keyboard.hide()} enterKeyHint="search" /></div>
 
     <div className="feed-chips" aria-label={t("Подборки")}>
       {FILTERS.map((filter) => <button key={filter} type="button" className={`chip-button ${feed.filter === filter ? "chip-on" : ""}`} onClick={() => feed.setFilter(filter)}>{categoryName(filter)}</button>)}
     </div>
 
-    {!feed.liked && (
+    {!feed.liked && !feed.cooking && (
       <div className="feed-options">
         <div className="feed-sort" role="radiogroup" aria-label={t("Порядок")}>
           <button role="radio" aria-checked={feed.sort === "popular"} className={feed.sort === "popular" ? "feed-sort-on" : ""} onClick={() => feed.setSort("popular")}>{t("Популярные")}</button>
@@ -106,6 +129,8 @@ export function FeedTab({ app }: { app: ShoppingApp }) {
       </div>
     ) : feed.loading ? (
       <div className="feed-list" aria-busy="true">{[0, 1].map((index) => <span key={index} className="feed-card feed-card-skeleton" />)}</div>
+    ) : feed.cooking ? (
+      <EmptyState title={t("Пока ничего не подходит")} text={t("Добавьте ещё продуктов или уберите отмеченную технику — подойдут рецепты, где не хватает одного-двух продуктов.")} />
     ) : feed.liked ? (
       <EmptyState title={t("Здесь будут рецепты, которые вам понравились")} text={t("Нажмите 👍 у рецепта в ленте, чтобы он появился здесь.")} />
     ) : searching ? (

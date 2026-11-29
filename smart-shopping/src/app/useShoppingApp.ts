@@ -85,7 +85,7 @@ export function useShoppingApp() {
   const [quickName, setQuickName] = useState("");
   const [showPurchased, setShowPurchased] = useState(true);
   const [toast, setToast] = useState<Toast | null>(null);
-  const [recipeForm, setRecipeForm] = useState<RecipeForm>({ name: "", ingredients: "", steps: [] });
+  const [recipeForm, setRecipeForm] = useState<RecipeForm>({ name: "", ingredients: "", steps: [], equipment: [] });
   // Cooking mode: the recipe being cooked and the step on screen.
   const [cooking, setCooking] = useState<{ recipeId: string; step: number } | null>(null);
   const [exactAlarms, setExactAlarms] = useState(true);
@@ -654,8 +654,8 @@ export function useShoppingApp() {
 
   function openRecipe(recipe?: Recipe) {
     setRecipeForm(recipe
-      ? { name: recipe.name, ingredients: productsAsText(recipe.ingredients), photo: recipe.photo, steps: stepsOf(recipe).map((step) => ({ id: step.id, text: step.text, minutes: step.minutes ? String(step.minutes) : "", auto: false })) }
-      : { name: "", ingredients: "", steps: [{ id: createId(), text: "", minutes: "", auto: true }] });
+      ? { name: recipe.name, ingredients: productsAsText(recipe.ingredients), photo: recipe.photo, steps: stepsOf(recipe).map((step) => ({ id: step.id, text: step.text, minutes: step.minutes ? String(step.minutes) : "", auto: false })), equipment: recipe.equipment ?? [] }
+      : { name: "", ingredients: "", steps: [{ id: createId(), text: "", minutes: "", auto: true }], equipment: [] });
     openSheet({ kind: "recipe", recipeId: recipe?.id });
   }
 
@@ -675,6 +675,7 @@ export function useShoppingApp() {
       ingredients: parseProducts(recipeForm.ingredients, categories),
       steps,
       ...(recipeForm.photo ? { photo: recipeForm.photo } : {}),
+      ...(recipeForm.equipment.length ? { equipment: recipeForm.equipment } : {}),
       updatedAt: Date.now(),
     });
     closeSheet();

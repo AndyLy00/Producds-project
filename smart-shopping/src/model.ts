@@ -5,6 +5,7 @@
 // removal reaches the other copies. Copies are merged per entity (shared/merge.js), which is why
 // every change below stamps exactly the entities it touches.
 import { mergeLists, mergeProfile, pruneList, pruneProfile } from "../shared/merge.js";
+import type { EquipmentId } from "../shared/equipment.js";
 import { locale, t } from "./i18n.ts";
 
 export const defaultCategories = ["Овощи и фрукты", "Мясо и рыба", "Молочные продукты", "Бакалея", "Напитки", "Для дома", "Сладости и снеки"];
@@ -92,7 +93,8 @@ export type Template = { id: string; name: string; items: Product[]; updatedAt: 
 export type RecipeStep = { id: string; text: string; minutes?: number };
 // `note` is the plain-text form of the steps, kept for app versions that predate steps.
 // `photo` is the id of a photo (src/photos.ts).
-export type Recipe = { id: string; name: string; note: string; ingredients: Product[]; steps?: RecipeStep[]; photo?: string; updatedAt: number; deleted?: boolean };
+// `equipment`: kitchen appliances and tools the recipe needs, if the author said (shared/equipment.js).
+export type Recipe = { id: string; name: string; note: string; ingredients: Product[]; steps?: RecipeStep[]; photo?: string; equipment?: EquipmentId[]; updatedAt: number; deleted?: boolean };
 export type Category = { id: string; name: string; updatedAt: number; deleted?: boolean };
 // `oled`: in the dark theme, a true black background for OLED screens.
 export type Settings = { darkMode: boolean; oled?: boolean; updatedAt: number };

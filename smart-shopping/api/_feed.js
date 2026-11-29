@@ -48,6 +48,60 @@ export function searchFilter(query) {
   return stems.length ? { words: { $all: stems.map((stem) => new RegExp(`^${escapeRegex(stem)}`)) } } : {};
 }
 
+// --- What can I cook? ---------------------------------------------------------------------------
+//
+// The user says which products and which kitchen equipment they have. A recipe fits when it needs
+// no equipment they lack, at least one of its ingredients is among their products, and at most
+// MAX_MISSING ingredients are not: those are named as what to buy. Salt, water, black pepper and
+// cooking oil are taken to be in every kitchen.
+
+export const MAX_MISSING = 2;
+const STAPLE_WORDS = new Set([
+  "соль", "вода", "перец", "черный", "молотый", "масло", "растительное", "подсолнечное", "оливковое", "по", "вкусу",
+  "salt", "water", "pepper", "black", "ground", "oil", "vegetable", "sunflower", "olive", "to", "taste",
+  "sare", "apa", "apă", "piper", "negru", "macinat", "măcinat", "ulei", "vegetal", "floarea", "soarelui", "masline", "măsline", "dupa", "după", "gust",
+]);
+const UNIT_WORDS = new Set(["шт", "кг", "мл", "ст", "ч", "уп", "пачка", "щепотка", "kg", "ml", "pcs", "tbsp", "tsp", "pinch", "buc", "lingura", "lingurita"]);
+
+const ingredientWords = (name) => wordsOf(name).filter((word) => !/\d/.test(word) && !UNIT_WORDS.has(word));
+
+export function isStaple(name) {
+  const words = ingredientWords(name);
+  return words.length > 0 && words.every((word) => STAPLE_WORDS.has(word));
+}
+
+// The user's products as lists of words: "Куриное филе" -> ["куриное", "филе"].
+export function productStems(products) {
+  return products.map((product) => wordsOf(product)).filter((words) => words.length);
+}
+
+// The beginnings an ingredient's word may share with a word the user typed: short words whole
+// ("сыр" finds "сырок"), words of 4–5 letters without the last ("яйца" finds "яйцо"), longer ones
+// their stem or their first five letters ("картошка" finds "картофель", "курица" does not find
+// "куркума").
+export function prefixesOf(word) {
+  if (word.length <= 3) return [word];
+  if (word.length <= 5) return [word.slice(0, -1)];
+  return [stemOf(word), word.slice(0, 5)];
+}
+
+// An ingredient is at hand when every word of one of the user's products matches one of its words.
+export function hasIngredient(name, products) {
+  const words = ingredientWords(name);
+  return products.some((product) => product.every((typed) => prefixesOf(typed).some((prefix) => words.some((word) => word.startsWith(prefix)))));
+}
+
+// What the post still needs from the store; null when it does not fit at all.
+export function missingFor(post, stems) {
+  let matched = 0;
+  const missing = [];
+  for (const ingredient of post.ingredients) {
+    if (hasIngredient(ingredient.name, stems)) matched += 1;
+    else if (!isStaple(ingredient.name)) missing.push(ingredient.name);
+  }
+  return matched > 0 && missing.length <= MAX_MISSING ? missing : null;
+}
+
 // --- Ranking -----------------------------------------------------------------------------------
 
 // "Popular" order: the balance of votes, counted in orders of magnitude, plus the age, so that
@@ -83,6 +137,7 @@ export function postCard(post, names, myVotes, viewerId) {
     comments: post.comments,
     myVote: myVotes.get(post._id) ?? 0,
     createdAt: post.createdAt.getTime(),
+    equipment: post.equipment ?? [],
   };
 }
 

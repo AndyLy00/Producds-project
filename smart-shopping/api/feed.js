@@ -1,6 +1,8 @@
 // The recipe feed: recipes people published, with votes, comments and reports.
-//   list           { query?, category?, sort?, lang?, page?, liked? } -> { posts, more }   (no account needed;
-//                  liked: only the posts the user gave a thumbs up, the latest first, in every language)
+//   list           { query?, category?, sort?, lang?, page?, liked?, have? } -> { posts, more }   (no account needed;
+//                  liked: only the posts the user gave a thumbs up, the latest first, in every language;
+//                  have: { products, equipment } — "What can I cook?": the recipes that fit, those
+//                  needing nothing first, each with `missing`, the ingredients to buy)
 //   get            { id }                      -> { post, comments, translatable } (no account needed)
 //   translate      { id, lang }                -> { translation: { name, ingredients, steps } }   (api/_translate.js)
 //   me                                         -> { name, rulesAccepted, banned }
@@ -21,9 +23,10 @@ import { HttpError, authenticate, clientAddress, database, json, preflight, read
 import { translateRecipe, translationEnabled } from "./_translate.js";
 import { languageOf } from "./_i18n.js";
 import { cleanRecipeContent } from "./_clean.js";
+import { cleanEquipment } from "../shared/equipment.js";
 import {
   CATEGORIES, LANGUAGES, MAX_HIDDEN_AUTHORS, PAGE_SIZE, QUICK_MINUTES, REPORTS_TO_HIDE, REPORT_REASONS,
-  commentView, deletePost, minutesOf, namesOf, postCard, postDetails, rankOf, recount, searchFilter, searchWords, votesOf,
+  commentView, deletePost, minutesOf, missingFor, namesOf, postCard, postDetails, prefixesOf, productStems, rankOf, recount, searchFilter, searchWords, votesOf,
 } from "./_feed.js";
 
 const HOUR = 3600;
@@ -91,7 +94,24 @@ const actions = {
       ...(typeof body.query === "string" ? searchFilter(body.query.slice(0, 100)) : {}),
     };
     let found;
-    if (body.liked === true) {
+    let missing = new Map();
+    if (body.have && typeof body.have === "object") {
+      const products = Array.isArray(body.have.products) ? body.have.products.filter((product) => typeof product === "string").slice(0, 60).map((product) => product.slice(0, 60)) : [];
+      const stems = productStems(products);
+      if (!stems.length) throw new HttpError(400, "Добавьте хотя бы один продукт.");
+      const equipment = cleanEquipment(body.have.equipment);
+      // A recipe that needs equipment the user did not tick is left out; with nothing ticked,
+      // equipment does not narrow the choice.
+      if (equipment.length) filter.equipment = { $not: { $elemMatch: { $nin: equipment } } };
+      // Candidates share a word with the products; the best known ones are looked at first.
+      filter.words = { $in: [...new Set(stems.flat().flatMap(prefixesOf))].map((stem) => new RegExp(`^${stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`)) };
+      const candidates = await db.collection("posts").find(filter).sort({ rank: -1, _id: -1 }).limit(500).toArray();
+      const fitting = candidates.map((post) => ({ post, missing: missingFor(post, stems) })).filter((entry) => entry.missing);
+      fitting.sort((a, b) => a.missing.length - b.missing.length);
+      const pageOf = fitting.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE + 1);
+      missing = new Map(pageOf.map((entry) => [entry.post._id, entry.missing]));
+      found = pageOf.map((entry) => entry.post);
+    } else if (body.liked === true) {
       if (!user) throw new HttpError(401, "Войдите в аккаунт заново.");
       // The latest likes first; the posts found among them keep that order.
       const likes = await db.collection("votes").find({ userId: user._id, value: 1 }, { projection: { postId: 1 } }).sort({ at: -1 }).limit(1000).toArray();
@@ -105,7 +125,7 @@ const actions = {
     }
     const posts = found.slice(0, PAGE_SIZE);
     const [names, myVotes] = await Promise.all([namesOf(db, posts.map((post) => post.authorId)), votesOf(db, user?._id, posts.map((post) => post._id))]);
-    return json(200, { posts: posts.map((post) => postCard(post, names, myVotes, user?._id)), more: found.length > PAGE_SIZE && page < MAX_PAGES });
+    return json(200, { posts: posts.map((post) => ({ ...postCard(post, names, myVotes, user?._id), ...(missing.has(post._id) ? { missing: missing.get(post._id) } : {}) })), more: found.length > PAGE_SIZE && page < MAX_PAGES });
   },
 
   async get(request, body, db) {

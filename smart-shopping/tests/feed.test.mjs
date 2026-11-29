@@ -280,3 +280,20 @@ test("translation: kept per post and language, made again after an edit, refused
     delete process.env.GEMINI_API_KEY;
   }
 });
+
+test("what can I cook: fitting recipes first, what to buy named, equipment the user lacks leaves a recipe out", { skip }, async () => {
+  const cook = await person("Хозяйка");
+  const lines = (names) => names.map((name) => ({ name, quantity: "1", unit: "шт.", category: "", note: "" }));
+  const post = async (id, name, ingredients, equipment = []) => feed({ action: "publish", recipeId: id, category: "main", lang: "ru", recipe: { name, ingredients: lines(ingredients), steps: [], equipment } }, { token: cook });
+  await post("c1", "Картофель с курицей", ["Курица", "Картофель", "Соль", "Масло растительное"], ["oven"]);
+  await post("c2", "Курица с рисом", ["Куриное филе", "Рис", "Лук", "Морковь"], ["frying-pan"]);
+  await post("c3", "Торт", ["Мука", "Яйца", "Сахар", "Масло сливочное", "Какао"]);
+  const fit = async (products, equipment = []) => (await feed({ action: "list", lang: "ru", have: { products, equipment } })).body.posts.map((entry) => [entry.name, entry.missing]);
+
+  assert.deepEqual(await fit(["картошка", "курица"]), [["Картофель с курицей", []], ["Курица с рисом", ["Лук", "Морковь"]]], "staples count as at hand; up to two to buy");
+  assert.deepEqual(await fit(["картошка", "курица"], ["frying-pan"]), [["Курица с рисом", ["Лук", "Морковь"]]], "no oven ticked: the oven recipe is left out");
+  assert.deepEqual(await fit(["яйцо"]), [], "a cake missing four things does not fit");
+  assert.equal((await feed({ action: "list", have: { products: [" "] } })).status, 400);
+  const saved = (await feed({ action: "get", id: (await feed({ action: "list", lang: "ru", query: "торт" })).body.posts[0].id })).body.post;
+  assert.deepEqual(saved.equipment, []);
+});

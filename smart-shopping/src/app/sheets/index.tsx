@@ -3,6 +3,7 @@ import { BottomSheet } from "../../mobile";
 import type { ShoppingApp } from "../useShoppingApp";
 import { AccountSheet, DeleteAccountSheet, PasswordSheet } from "./AccountSheets";
 import { FamilyJoinSheet, FamilySheet } from "./FamilySheets";
+import { CookSheet } from "./CookSheet";
 import { CommentActionsSheet, FeedProfileSheet, HiddenAuthorsSheet, PostActionsSheet, PublishSheet, ReportSheet } from "./FeedSheets";
 import { LanguageSheet } from "./LanguageSheet";
 import { ListActionsSheet, ListNameSheet, PickListSheet, ProductSheet, ReminderSheet, ShareSheet, ShopperSheet, StorePickSheet } from "./ListSheets";
@@ -44,6 +45,7 @@ function sheetMeta(app: ShoppingApp): { title: string; description?: string } {
     case "post-actions": return { title: app.feed.post?.name ?? t("Рецепт") };
     case "comment-actions": return { title: t("Комментарий") };
     case "hidden-authors": return { title: t("Скрытые авторы"), description: t("Их рецепты и комментарии вам не показываются.") };
+    case "cook": return { title: t("Что приготовить?"), description: t("Подберём рецепты из ленты, для которых всё есть или не хватает одного-двух продуктов.") };
     default: return { title: "" };
   }
 }
@@ -74,6 +76,7 @@ function SheetContent({ app }: { app: ShoppingApp }) {
     case "post-actions": return <PostActionsSheet app={app} sheet={sheet} />;
     case "comment-actions": return <CommentActionsSheet app={app} sheet={sheet} />;
     case "hidden-authors": return <HiddenAuthorsSheet app={app} sheet={sheet} />;
+    case "cook": return <CookSheet app={app} sheet={sheet} />;
     default: return null;
   }
 }

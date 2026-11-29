@@ -6,7 +6,20 @@ import { alive, formatMinutes, stepsOf, totalMinutes } from "../../model";
 import { moveItem, Sortable } from "../../sortable";
 import { Field, FormError, keepFocus, RecipePhoto, SheetClose, type SheetProps } from "../ui";
 import { t } from "../../i18n";
+import { APPLIANCES, TOOLS, equipmentName, type EquipmentId } from "../equipment";
 
+
+// Kitchen appliances and tools, as chips to tick (the recipe form, "What can I cook?").
+export function EquipmentPicker({ selected, onToggle, title }: { selected: EquipmentId[]; onToggle: (id: EquipmentId) => void; title: string }) {
+  const chip = (id: EquipmentId) => <button key={id} type="button" className={`chip-button ${selected.includes(id) ? "chip-on" : ""}`} aria-pressed={selected.includes(id)} onPointerDown={keepFocus} onClick={() => onToggle(id)}>{equipmentName(id)}</button>;
+  return (
+    <section className="sheet-section">
+      <p className="settings-label">{title}</p>
+      <div className="chip-wrap">{APPLIANCES.map(chip)}</div>
+      <div className="chip-wrap">{TOOLS.map(chip)}</div>
+    </section>
+  );
+}
 
 export function RecipeSheet({ app, sheet }: SheetProps<"recipe">) {
   const { recipeForm, setRecipeForm, keyboard } = app;
@@ -58,6 +71,7 @@ export function RecipeSheet({ app, sheet }: SheetProps<"recipe">) {
         }}
       />
       <button type="button" className="secondary-button" onPointerDown={keepFocus} onClick={app.addStep}><PlusIcon /> {t("Добавить шаг")}</button>
+      <EquipmentPicker selected={recipeForm.equipment} onToggle={(id) => setRecipeForm((previous) => ({ ...previous, equipment: previous.equipment.includes(id) ? previous.equipment.filter((entry) => entry !== id) : [...previous.equipment, id] }))} title={t("ТЕХНИКА И ПОСУДА · ПО ЖЕЛАНИЮ")} />
       <FormError app={app} />
       <div className="sheet-actions" onPointerDown={keepFocus}>
         <button className="primary-button" disabled={!recipeForm.name.trim() || app.busy}>{t("Сохранить рецепт")}</button>

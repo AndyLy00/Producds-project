@@ -802,3 +802,30 @@
 .feed-ad { display: flex; flex-direction: column; gap: 5px; }
 .feed-ad small { align-self: flex-start; padding: 1px 8px; border-radius: 999px; background: var(--paper-deep); color: var(--muted); font-size: 10px; font-weight: 700; }
 .feed-ad-slot { height: 132px; border-radius: 19px; background: var(--paper-deep); }
+
+/* "What can I cook?" (src/app/FeedTab.tsx, sheets/CookSheet.tsx). */
+.cook-button { display: flex; width: 100%; align-items: center; gap: 11px; margin: 0 0 12px; padding: 12px; border: 1px solid color-mix(in srgb, var(--green) 35%, var(--line)); border-radius: 16px; background: var(--green-soft); color: var(--ink); text-align: left; }
+.cook-button > span:nth-child(2) { display: flex; flex: 1; flex-direction: column; gap: 2px; }
+.cook-button b { font-size: 13px; }
+.cook-button small { color: var(--muted); font-size: 11px; }
+.cook-button > svg { color: var(--green); }
+.cook-button-icon { display: grid; width: 36px; height: 36px; flex: none; place-items: center; border-radius: 12px; background: var(--green); color: var(--white); }
+.cook-button-icon svg { width: 17px; height: 17px; }
+.cook-banner { display: flex; align-items: center; gap: 9px; margin: 0 0 12px; padding: 10px 6px 10px 12px; border-radius: 14px; background: var(--green-soft); color: var(--green); }
+.cook-banner > svg { width: 16px; height: 16px; flex: none; }
+.cook-banner > span { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 1px; }
+.cook-banner b { color: var(--ink); font-size: 12px; }
+.cook-banner small { overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.cook-banner .text-action { color: var(--green); }
+.cook-banner-close { display: grid; width: 30px; height: 30px; flex: none; place-items: center; border: 0; background: transparent; color: var(--muted); }
+.cook-note { display: inline-flex; align-items: center; gap: 4px; color: var(--green) !important; font-weight: 700; }
+.cook-note svg { width: 12px; height: 12px; }
+.cook-note-buy { color: var(--tomato) !important; }
+.cook-missing { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 12px; padding: 10px 12px; border-radius: 14px; background: var(--paper-deep); }
+.cook-missing .cook-note { font-size: 12px; }
+.cook-add { display: flex; gap: 8px; }
+.cook-add input { min-width: 0; height: 44px; flex: 1; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; outline: none; background: var(--white); color: var(--ink); font-size: 13px; }
+.cook-add input:focus { border-color: var(--green); }
+.cook-add .secondary-button { width: 44px; height: 44px; min-height: 44px; padding: 0; }
+.cook-suggestion { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); font-weight: 600; }
+.cook-suggestion svg { width: 12px; height: 12px; color: var(--green); }

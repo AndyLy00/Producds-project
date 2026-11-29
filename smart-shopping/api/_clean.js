@@ -1,6 +1,7 @@
 // Accepts only the known fields of what the app sends, with type checks and size caps, so that
 // the database never stores arbitrary client data. Shapes: src/model.ts.
 import { dropOldTombstones } from "../shared/merge.js";
+import { cleanEquipment } from "../shared/equipment.js";
 
 const text = (value, max) => (typeof value === "string" ? value.slice(0, max) : "");
 const time = (value) => (Number.isFinite(value) && value >= 0 ? Math.floor(value) : 0);
@@ -59,6 +60,7 @@ export function cleanRecipeContent(value) {
     ingredients: many(value.ingredients, 100, product).filter((ingredient) => ingredient.name.trim()),
     steps: recipeSteps(value.steps).filter((step) => step.text.trim()),
     ...(validPhotoId(value.photo) ? { photo: value.photo } : {}),
+    equipment: cleanEquipment(value.equipment),
   };
 }
 
@@ -144,6 +146,7 @@ export function cleanProfile(value) {
       ingredients: many(recipe.ingredients, 100, product),
       steps: recipeSteps(recipe.steps),
       ...(validPhotoId(recipe.photo) ? { photo: recipe.photo } : {}),
+      ...(cleanEquipment(recipe.equipment).length ? { equipment: cleanEquipment(recipe.equipment) } : {}),
       updatedAt: stamp(recipe.updatedAt),
       ...tombstone(recipe),
     })),

@@ -2,6 +2,7 @@
 // useShoppingApp.ts: the feed lives on the server, the rest of the app on the device.
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Product, Recipe, RecipeStep } from "../model";
+import type { EquipmentId } from "../../shared/equipment.js";
 import { newPhotoId, remotePhotoUrl, savePhoto } from "../photos";
 import { t } from "../i18n";
 import type { Sheet } from "./types";
@@ -16,7 +17,31 @@ export type FeedFilter = "all" | "quick" | FeedCategory;
 export type PostCard = {
   id: string; name: string; photo?: string; lang: string; category: FeedCategory; minutes: number; ingredientCount: number;
   author: string; mine: boolean; likes: number; dislikes: number; comments: number; myVote: number; createdAt: number;
+  equipment: EquipmentId[];
+  // "What can I cook?": the ingredients the user would still have to buy.
+  missing?: string[];
 };
+// What the user has, for "What can I cook?"; kept on the device between visits.
+export type Pantry = { products: string[]; equipment: EquipmentId[] };
+const PANTRY_KEY = "smart-shopping.pantry.v1";
+
+function readPantry(): Pantry {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PANTRY_KEY) ?? "null") as Pantry | null;
+    if (saved && Array.isArray(saved.products) && Array.isArray(saved.equipment)) return saved;
+  } catch {
+    // A fresh pantry below.
+  }
+  return { products: [], equipment: [] };
+}
+
+function writePantry(pantry: Pantry) {
+  try {
+    localStorage.setItem(PANTRY_KEY, JSON.stringify(pantry));
+  } catch {
+    // Without storage the pantry is only remembered until the app closes.
+  }
+}
 export type PostDetails = PostCard & { recipeId: string; ingredients: Product[]; steps: RecipeStep[]; status: "visible" | "hidden" | "removed"; updatedAt: number };
 export type FeedComment = { id: string; text: string; author: string; mine: boolean; createdAt: number };
 export type FeedMe = { name: string; rulesAccepted: boolean; banned: boolean };
@@ -84,6 +109,17 @@ export function useFeed(deps: Deps) {
   const [allLanguages, setAllLanguages] = useState(false);
   // Only the recipes the user liked (needs an account).
   const [liked, setLiked] = useState(false);
+  // "What can I cook?": the pantry being edited, and whether the feed is showing what fits it.
+  const [pantry, setPantryState] = useState<Pantry>(readPantry);
+  const [cooking, setCooking] = useState(false);
+  // The latest pantry at once, for "Find recipes" pressed right after typing a product.
+  const pantryRef = useRef(pantry);
+  const setPantry = (update: (previous: Pantry) => Pantry) => {
+    const next = update(pantryRef.current);
+    pantryRef.current = next;
+    writePantry(next);
+    setPantryState(next);
+  };
   const [posts, setPosts] = useState<PostCard[]>([]);
   const [more, setMore] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -115,7 +151,7 @@ export function useFeed(deps: Deps) {
     setLoading(true);
     setError("");
     try {
-      const result = await call<{ posts: PostCard[]; more: boolean }>({ action: "list", query: query.trim(), category: filter === "all" ? undefined : filter, sort, lang: allLanguages ? "all" : depsRef.current.lang, page, ...(liked ? { liked: true } : {}) });
+      const result = await call<{ posts: PostCard[]; more: boolean }>({ action: "list", query: query.trim(), category: filter === "all" ? undefined : filter, sort, lang: allLanguages ? "all" : depsRef.current.lang, page, ...(liked ? { liked: true } : {}), ...(cooking ? { have: pantryRef.current } : {}) });
       if (request !== requestRef.current) return;
       pageRef.current = page;
       setPosts((previous) => (page === 0 ? result.posts : [...previous, ...result.posts.filter((entry) => !previous.some((shown) => shown.id === entry.id))]));
@@ -125,7 +161,7 @@ export function useFeed(deps: Deps) {
     } finally {
       if (request === requestRef.current) setLoading(false);
     }
-  }, [call, query, filter, sort, allLanguages, liked]);
+  }, [call, query, filter, sort, allLanguages, liked, cooking]);
 
   // The feed loads when its tab is open; typing in the search waits for a short pause.
   useEffect(() => {
@@ -139,8 +175,28 @@ export function useFeed(deps: Deps) {
   function showLiked(on: boolean) {
     if (on && !depsRef.current.signedIn) return depsRef.current.askToSignIn(t("Войдите, чтобы видеть понравившиеся рецепты."));
     setPosts([]);
+    setCooking(false);
     setLiked(on);
   }
+
+  // Shows the recipes that fit the pantry; the feed's other filters still apply.
+  function cookFromPantry() {
+    if (!pantryRef.current.products.length) return depsRef.current.notify(t("Добавьте хотя бы один продукт."));
+    depsRef.current.closeSheet();
+    setLiked(false);
+    setPosts([]);
+    // Asked again even when already on, after the pantry changed.
+    setCooking(false);
+    window.setTimeout(() => setCooking(true));
+  }
+
+  function stopCooking() {
+    setPosts([]);
+    setCooking(false);
+  }
+
+  // The ingredients still to buy for a post, as the feed found them.
+  const missingOf = (id: string) => posts.find((entry) => entry.id === id)?.missing;
 
   const loadMore = () => { if (!loading && more) void load(pageRef.current + 1); };
   const refresh = () => void load(0);
@@ -345,7 +401,7 @@ export function useFeed(deps: Deps) {
       await flush();
       const { post: published } = await call<{ post: PostDetails }>({
         action: "publish", recipeId: recipe.id, category: publishForm.category, lang: depsRef.current.lang,
-        recipe: { name: recipe.name, ingredients: recipe.ingredients, steps: recipe.steps ?? [], ...(recipe.photo ? { photo: recipe.photo } : {}) },
+        recipe: { name: recipe.name, ingredients: recipe.ingredients, steps: recipe.steps ?? [], equipment: recipe.equipment ?? [], ...(recipe.photo ? { photo: recipe.photo } : {}) },
       });
       setMyPosts((previous) => [...previous.filter((entry) => entry.recipeId !== recipe.id), { id: published.id, recipeId: recipe.id, status: published.status, category: published.category, likes: published.likes, dislikes: published.dislikes, comments: published.comments }]);
       refresh();
@@ -383,6 +439,7 @@ export function useFeed(deps: Deps) {
   // if the author takes the post down.
   async function saveToMine(target: PostDetails) {
     const { saveRecipe, createId, notify } = depsRef.current;
+    const equipment = target.equipment.length ? { equipment: target.equipment } : {};
     let photo: string | undefined;
     if (target.photo) {
       try {
@@ -396,7 +453,7 @@ export function useFeed(deps: Deps) {
       }
     }
     const steps = target.steps.map((step) => ({ ...step, id: createId() }));
-    saveRecipe({ id: createId(), name: target.name, note: steps.map((step) => step.text).join("\n"), ingredients: target.ingredients, steps, ...(photo ? { photo } : {}), updatedAt: Date.now() });
+    saveRecipe({ id: createId(), name: target.name, note: steps.map((step) => step.text).join("\n"), ingredients: target.ingredients, steps, ...equipment, ...(photo ? { photo } : {}), updatedAt: Date.now() });
     notify(t("Рецепт сохранён в «Мои рецепты»"));
   }
 
@@ -406,6 +463,7 @@ export function useFeed(deps: Deps) {
 
   return {
     query, setQuery, filter, setFilter, sort, setSort, allLanguages, setAllLanguages, liked, showLiked,
+    pantry, setPantry, cooking, cookFromPantry, stopCooking, missingOf,
     posts, more, loading, error, loadMore, refresh,
     openId, post, comments, postError, commentText, setCommentText, sending, openPost, closePost,
     translatable, translating, translate, translation: post && translation?.postId === post.id && translation.lang === lang ? translation.text : null, reloadPost: () => openId && void loadPost(openId),

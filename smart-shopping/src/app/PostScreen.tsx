@@ -4,12 +4,16 @@ import { KeyboardInput, MobileScroll } from "../mobile";
 import { formatMinutes } from "../model";
 import { locale, t } from "../i18n";
 import { categoryName } from "./useFeed";
+import { equipmentName } from "./equipment";
+import { MissingNote } from "./FeedTab";
 import { RecipePhoto, ThumbDownIcon, ThumbUpIcon } from "./ui";
 import type { ShoppingApp } from "./useShoppingApp";
 
 export function PostScreen({ app }: { app: ShoppingApp }) {
   const { feed, keyboard } = app;
   const { post, translation } = feed;
+  // Came from "What can I cook?": what is left to buy for this recipe.
+  const missing = post ? feed.missingOf(post.id) : undefined;
   // A recipe in another language can be shown translated; the original stays one tap away.
   const foreign = post !== null && post.lang !== app.lang;
   const date = (time: number) => new Date(time).toLocaleDateString(locale(), { day: "numeric", month: "long" });
@@ -42,10 +46,24 @@ export function PostScreen({ app }: { app: ShoppingApp }) {
             <button className={`vote-button vote-down ${post.myVote === -1 ? "vote-on" : ""}`} aria-pressed={post.myVote === -1} aria-label={t("Не нравится")} onClick={() => void feed.vote(post, -1)}><ThumbDownIcon /> {post.dislikes}</button>
           </div>
 
+          {missing && (
+            <div className="cook-missing">
+              <MissingNote missing={missing} />
+              {missing.length > 0 && <button type="button" className="chip-button" onClick={() => app.addToSomeList(post.name, post.ingredients.filter((ingredient) => missing.includes(ingredient.name)))}><PlusIcon /> {t("Добавить в список")}</button>}
+            </div>
+          )}
+
           <div className="post-actions">
             <button className="primary-button" onClick={() => feed.toList(post)}><PlusIcon /> {t("В список покупок")}</button>
             {!post.mine && <button className="secondary-button" onClick={() => void feed.saveToMine(post)}><BookmarkIcon /> {t("Сохранить себе")}</button>}
           </div>
+
+          {post.equipment.length > 0 && (
+            <section className="post-section">
+              <h2>{t("Понадобится")}</h2>
+              <div className="chip-wrap">{post.equipment.map((id) => <span key={id} className="chip chip-fixed"><span>{equipmentName(id)}</span></span>)}</div>
+            </section>
+          )}
 
           <section className="post-section">
             <h2>{t("Ингредиенты")} <span>{post.ingredients.length}</span></h2>
