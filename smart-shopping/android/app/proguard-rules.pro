@@ -19,3 +19,12 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# The web app calls these by name through window.AppWindow (src/native/main.tsx, src/device.ts).
+-keepclassmembers class io.github.andyly00.korzina.MainActivity$AppWindow {
+    @android.webkit.JavascriptInterface <methods>;
+}
+-keepattributes JavascriptInterface
+# Keep line numbers in crash reports; Play deobfuscates them with the uploaded mapping file.
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile

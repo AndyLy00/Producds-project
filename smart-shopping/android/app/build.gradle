@@ -42,9 +42,15 @@ android {
         release {
             if (keystorePath) {
                 signingConfig signingConfigs.release
+            } else {
+                // A local release build, to try the shrunk app on a phone or emulator.
+                signingConfig signingConfigs.debug
             }
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            // R8 shrinks and obfuscates the code (Google Play warns below 25 % obfuscation) and drops
+            // unused resources. Rules that keep what the web app reaches by name: proguard-rules.pro.
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 }
