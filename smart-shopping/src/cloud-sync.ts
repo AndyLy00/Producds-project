@@ -101,6 +101,9 @@ export function useCloudSync(
   const [familySize, setFamilySize] = useState(1);
   // Sync steps run one after another so that two exchanges never race each other.
   const queueRef = useRef<Promise<void>>(Promise.resolve());
+  // The profile and sharing the server sent last time: a poll that brings the same ones and no
+  // lists changes nothing, so the app is not redrawn and its data not saved again for it.
+  const lastRemoteRef = useRef("");
 
   const updateSession = useCallback((next: Session | null) => {
     sessionRef.current = next;
@@ -135,9 +138,16 @@ export function useCloudSync(
       );
       // On the first exchange with an account that has lists, the untouched demo lists give way.
       const dropDemo = current.since === 0 && result.lists.some((list) => !list.deleted);
-      setData((previous) => mergeData(dropDemo ? { ...previous, lists: previous.lists.filter((list) => !isDemoList(list)) } : previous, result));
+      const remote = JSON.stringify([result.profile, result.sharing]);
+      const unchanged = !full && !result.lists.length && !result.revoked?.length && remote === lastRemoteRef.current;
+      lastRemoteRef.current = remote;
+      if (!unchanged) setData((previous) => mergeData(dropDemo ? { ...previous, lists: previous.lists.filter((list) => !isDemoList(list)) } : previous, result));
+      // Only the sync position moved: kept for the next exchange without redrawing the app.
       const latest = sessionRef.current;
-      if (latest?.token === current.token) updateSession({ ...latest, since: result.now });
+      if (latest?.token === current.token) {
+        sessionRef.current = { ...latest, since: result.now };
+        writeSession(sessionRef.current);
+      }
       setFamilySize(result.familySize ?? 1);
     } catch (error) {
       if (full) dirtyRef.current = true;

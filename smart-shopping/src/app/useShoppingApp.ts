@@ -261,9 +261,12 @@ export function useShoppingApp() {
   useEffect(() => {
     if (ready) void scheduleReminders(remindedLists);
   }, [ready, reminderKey]);
+  // Keyed by what the widget shows, so an unchanged list does not redraw the home screen.
+  const widgetList = activeLists[0];
+  const widgetKey = widgetList ? JSON.stringify([widgetList.id, widgetList.name, alive(widgetList.items).filter((item) => !item.purchased).map((item) => [item.name, item.quantity, item.unit])]) : "";
   useEffect(() => {
-    if (ready) updateWidget(activeLists[0]);
-  }, [ready, activeLists]);
+    if (ready) updateWidget(widgetList);
+  }, [ready, widgetKey]);
   // Push notifications for family news (src/push.ts), on phones signed in to an account.
   useEffect(() => {
     if (!ready || !me) return;

@@ -175,6 +175,15 @@
 
 .items-section { margin-top: 8px; }
 .item-list { display: flex; flex-direction: column; }
+/* Long lists: rows off screen are not styled or drawn until they scroll near, so ticking a
+   product in a list of 150 redraws only what is visible (about twice as fast on a slow phone).
+   68px is a row's height; "auto" remembers the real one once a row has been shown. Not used by
+   the "own order" list, which measures its rows while dragging (src/sortable.tsx). */
+.item-list > div:not(.sortable-row) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 68px;
+}
+
 .product-row { display: flex; min-height: 68px; align-items: center; gap: 9px; border-bottom: 1px solid var(--line); }
 .check-button { display: grid; width: 25px; height: 25px; flex: 0 0 auto; place-items: center; border: 1.5px solid #75816b; border-radius: 8px; background: transparent; color: #fff; }
 .check-button svg { width: 16px; height: 16px; stroke-width: 2.4px; }
