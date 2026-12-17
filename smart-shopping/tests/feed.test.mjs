@@ -313,3 +313,28 @@ test("what can I cook: fitting recipes first, what to buy named, equipment the u
   const saved = (await feed({ action: "get", id: (await feed({ action: "list", lang: "ru", query: "торт" })).body.posts[0].id })).body.post;
   assert.deepEqual(saved.equipment, []);
 });
+
+test("admin overview, users search and push status", { skip }, async () => {
+  delete process.env.FIREBASE_SERVICE_ACCOUNT;
+  const someone = await person(undefined, "find.me+tag@example.com");
+  const moderToken = await moder();
+  assert.equal((await call(api.admin, { action: "stats" }, { token: someone })).status, 403);
+
+  const stats = (await call(api.admin, { action: "stats" }, { token: moderToken })).body;
+  assert.ok(stats.users >= 2 && stats.verified >= 2 && stats.new7 >= 2);
+  assert.ok(stats.active7 >= 2, "signing in counts as a visit");
+
+  const found = (await call(api.admin, { action: "users", query: "Find.Me+tag" }, { token: moderToken })).body.users;
+  assert.deepEqual(found.map((entry) => entry.email), ["find.me+tag@example.com"]);
+  assert.equal(found[0].verified, true);
+  assert.equal(typeof found[0].seenAt, "number");
+  assert.equal((await call(api.admin, { action: "users", query: "(" }, { token: moderToken })).status, 200, "regex characters are plain text");
+
+  await call(api.auth, { action: "push-register", token: "phone-token-of-the-moderator-123456" }, { token: moderToken });
+  const push = (await call(api.admin, { action: "push" }, { token: moderToken })).body;
+  assert.equal(push.enabled, false);
+  const mine = push.devices.find((device) => device.email === "moder@example.com");
+  assert.equal(mine.token, "…123456");
+  assert.equal(mine.mine, true);
+  assert.deepEqual((await call(api.admin, { action: "push-test" }, { token: moderToken })).body, { enabled: false, results: [] });
+});

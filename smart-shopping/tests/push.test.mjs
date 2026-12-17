@@ -71,3 +71,30 @@ test("news goes to every device of the account in its language, and a dead token
   assert.equal(sent[0].android.notification.channel_id, "family");
   assert.deepEqual(deleted, ["token-gone-123456789012"]);
 });
+
+test("pushToDevices reports each phone's result, with Firebase's error", async () => {
+  const { pushToDevices } = await import("../api/_push.js");
+  const deleted = [];
+  const db = { collection: () => ({ deleteOne: async ({ _id }) => { deleted.push(_id); } }) };
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    if (String(url).includes("oauth2")) return new Response(JSON.stringify({ access_token: "access", expires_in: 3600 }));
+    const { message } = JSON.parse(init.body);
+    if (message.token.startsWith("token-gone")) return new Response(JSON.stringify({ error: { status: "NOT_FOUND", message: "Requested entity was not found." } }), { status: 404 });
+    if (message.token.startsWith("token-bad")) return new Response(JSON.stringify({ error: { status: "PERMISSION_DENIED", message: "SenderId mismatch" } }), { status: 403 });
+    return new Response("{}");
+  };
+  try {
+    const results = await pushToDevices(db, [
+      { _id: "token-ok-123456789012345", lang: "ru" },
+      { _id: "token-gone-12345678901234", lang: "en" },
+      { _id: "token-bad-123456789012345", lang: "ro" },
+    ], { title: "Проверка уведомлений", body: "Если вы это видите, уведомления работают" });
+    assert.deepEqual(results.map((result) => [result.ok, result.status]), [[true, 200], [false, 404], [false, 403]]);
+    assert.match(results[2].error, /SenderId mismatch/);
+    assert.equal(results[0].token, "…012345");
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+  assert.deepEqual(deleted, ["token-gone-12345678901234"]);
+});

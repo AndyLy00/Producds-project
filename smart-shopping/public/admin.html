@@ -7,7 +7,7 @@
 <!-- Only this page's own script and the site's own API and photos: even if something people wrote
      ever reached the page as markup, it could not load or send anything elsewhere. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Модерация · Корзина</title>
+<title>Админ-панель · Корзина</title>
 <!--
   Moderation of the recipe feed (api/admin.js), made for a computer screen.
   It uses the session of the app on this same site: sign in to the app at the site's address
@@ -36,7 +36,7 @@
   .brand img { width: 30px; height: 30px; border-radius: 9px; }
   .brand small { color: var(--muted); font-weight: 600; font-size: 13px; }
   .who { margin-left: auto; color: var(--muted); font-size: 13px; }
-  .layout { display: grid; grid-template-columns: 220px minmax(320px, 440px) 1fr; min-height: calc(100vh - 60px); }
+  .layout { display: grid; grid-template-columns: 220px minmax(320px, 440px) minmax(0, 1fr); min-height: calc(100vh - 60px); }
   nav { padding: 18px 12px; border-right: 1px solid var(--line); }
   nav button { display: flex; width: 100%; align-items: center; justify-content: space-between; margin-bottom: 4px; padding: 10px 12px; border: 0; border-radius: 11px; background: transparent; font-weight: 650; text-align: left; }
   nav button:hover { background: var(--green-soft); }
@@ -55,7 +55,7 @@
   .item b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 320px; }
   .item small { color: var(--muted); font-size: 12px; }
   .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
-  .tag { padding: 1px 8px; border-radius: 999px; background: var(--green-soft); color: var(--green); font-size: 11px; font-weight: 700; }
+  .tag { white-space: nowrap; padding: 1px 8px; border-radius: 999px; background: var(--green-soft); color: var(--green); font-size: 11px; font-weight: 700; }
   .tag.bad { background: color-mix(in srgb, var(--tomato) 15%, transparent); color: var(--tomato); }
   .tag.warn { background: color-mix(in srgb, var(--amber) 18%, transparent); color: var(--amber); }
   .detail { padding: 24px 32px; overflow: auto; max-height: calc(100vh - 60px); }
@@ -80,6 +80,20 @@
   th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-size: 13px; }
   th { color: var(--muted); font-size: 12px; font-weight: 700; }
   .error { margin: 12px 14px; padding: 10px 12px; border-radius: 11px; background: color-mix(in srgb, var(--tomato) 13%, transparent); color: var(--tomato); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; max-width: 900px; margin-top: 18px; }
+  .stat { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--white); }
+  .stat b { display: block; font-size: 30px; letter-spacing: -1px; line-height: 1.1; }
+  .stat span { color: var(--muted); font-size: 13px; }
+  .state { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; font-weight: 750; }
+  .state.on { background: var(--green-soft); color: var(--green); }
+  .state.off { background: color-mix(in srgb, var(--tomato) 13%, transparent); color: var(--tomato); }
+  .wide { grid-column: 2 / -1; }
+  table.people td:first-child { overflow-wrap: anywhere; }
+  table.people td:last-child { white-space: nowrap; text-align: right; }
+  table.people .btn { height: 30px; padding: 0 10px; font-size: 12px; }
+  .detail .tools { margin: 0 0 12px; padding: 0; border: 0; position: static; background: none; max-width: 640px; }
+  .ok { color: var(--green); font-weight: 700; }
+  .bad { color: var(--tomato); font-weight: 700; }
   .toast { position: fixed; right: 24px; bottom: 24px; padding: 12px 16px; border-radius: 13px; background: var(--ink); color: var(--paper); font-weight: 650; box-shadow: 0 8px 30px rgb(0 0 0 / 0.2); }
   @media (max-width: 900px) {
     .layout { grid-template-columns: 1fr; }
@@ -92,7 +106,7 @@
 </head>
 <body>
 <header class="top">
-  <div class="brand"><img src="/assets/app/icon-192.png" alt=""><span>Корзина</span><small>модерация ленты</small></div>
+  <div class="brand"><img src="/assets/app/icon-192.png" alt=""><span>Корзина</span><small>админ-панель</small></div>
   <div class="who" id="who"></div>
 </header>
 <div id="app"></div>
@@ -101,8 +115,9 @@
 const SESSION_KEY = "smart-shopping.account.v2";
 const REASONS = { spam: "Спам или реклама", abuse: "Оскорбления или травля", danger: "Опасный совет", adult: "Непристойное", other: "Другое" };
 const STATUS = { visible: "в ленте", hidden: "скрыт жалобами", removed: "удалён" };
-const ACTIONS = { restore: "вернул(а)", remove: "удалил(а)", ban: "заблокировал(а)", unban: "разблокировал(а)" };
-const state = { view: "queue", items: [], posts: [], log: [], selected: null, query: "", status: "", busy: false, error: "" };
+const ACTIONS = { restore: "вернул(а)", remove: "удалил(а)", ban: "заблокировал(а)", unban: "разблокировал(а)", "push-test": "проверил(а) уведомления" };
+const LANGS = { ru: "русский", en: "английский", ro: "румынский" };
+const state = { view: "overview", items: [], posts: [], log: [], stats: null, users: [], push: null, pushTest: null, userQuery: "", selected: null, query: "", status: "", busy: false, error: "" };
 
 function token() {
   try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null")?.token || null; } catch { return null; }
@@ -133,6 +148,7 @@ function el(tag, props = {}, ...children) {
 }
 
 const when = (time) => new Date(time).toLocaleString("ru", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const whenOr = (time, none = "—") => (time ? when(time) : none);
 const photoUrl = (id) => `/api/photo?id=${encodeURIComponent(id)}`;
 const authorLine = (author) => author ? `${author.name || "без имени"} · ${author.email}${author.banned ? " · заблокирован" : ""}` : "автор удалён";
 
@@ -172,7 +188,14 @@ async function load() {
     if (state.view === "queue") state.items = (await call("queue")).items;
     if (state.view === "posts") state.posts = (await call("posts", { query: state.query, status: state.status || undefined })).posts;
     if (state.view === "log") state.log = (await call("log")).entries;
-    if (state.view !== "log") {
+    if (state.view === "overview") {
+      const [stats, queue] = await Promise.all([call("stats"), call("queue")]);
+      state.stats = stats;
+      state.items = queue.items;
+    }
+    if (state.view === "users") state.users = (await call("users", { query: state.userQuery })).users;
+    if (state.view === "push") state.push = await call("push");
+    if (state.view === "queue" || state.view === "posts") {
       const all = state.view === "queue" ? state.items : state.posts;
       state.selected = all.find((entry) => state.selected && entry.id === state.selected.id && entry.kind === state.selected.kind) || all[0] || null;
     }
@@ -211,11 +234,97 @@ function sureButton(label, action, item) {
   return button;
 }
 
+async function userAction(action, entry) {
+  state.busy = true;
+  render();
+  try {
+    await call(action, { authorId: entry.id });
+    toast(action === "ban" ? "Заблокирован" : "Разблокирован");
+  } catch (error) {
+    toast(error.message);
+  }
+  state.busy = false;
+  await load();
+}
+
+async function testPush() {
+  state.busy = true;
+  state.pushTest = null;
+  render();
+  try {
+    state.pushTest = await call("push-test");
+  } catch (error) {
+    toast(error.message);
+  }
+  state.busy = false;
+  await load();
+}
+
+const stat = (value, label) => el("div", { class: "stat" }, el("b", {}, value ?? "—"), el("span", {}, label));
+
+function overviewView() {
+  const s = state.stats;
+  return el("section", { class: "detail wide" },
+    el("h1", {}, "Обзор"),
+    el("p", { class: "meta" }, "«Активные» считаются с 17 декабря 2026: тогда сервер начал отмечать заходы."),
+    s ? el("div", { class: "stats" },
+      stat(s.users, "аккаунтов"), stat(s.verified, "с подтверждённой почтой"), stat(s.new7, "новых за 7 дней"),
+      stat(s.active7, "активны за 7 дней"), stat(s.active30, "активны за 30 дней"), stat(s.lists, "списков в аккаунтах"),
+      stat(s.families, "семей"), stat(s.posts, "рецептов в ленте"), stat(s.devices, "телефонов для уведомлений"),
+      stat(state.items.length, "жалоб ждут решения")) : null,
+    s ? el("p", {}, el("span", { class: `state ${s.push ? "on" : "off"}` }, s.push ? "Push-уведомления включены" : "Push-уведомления выключены на сервере")) : null);
+}
+
+function usersView() {
+  const search = el("div", { class: "tools" },
+    el("input", { type: "search", placeholder: "Почта или её часть", value: state.userQuery, oninput: (event) => { state.userQuery = event.target.value; }, onkeydown: (event) => { if (event.key === "Enter") void load(); } }),
+    el("button", { class: "btn", onclick: () => load() }, "Найти"));
+  return el("section", { class: "detail wide" },
+    el("h1", {}, "Пользователи"),
+    el("p", { class: "meta" }, "Последние 50 зарегистрированных или найденные по почте."),
+    search,
+    state.users.length ? el("table", { class: "people" },
+      el("tr", {}, ["Почта", "Регистрация", "Заходил(а)", "Вход", "Списки · телефоны", ""].map((title) => el("th", {}, title))),
+      state.users.map((entry) => el("tr", {},
+        el("td", {}, entry.email, entry.banned ? el("span", { class: "tag bad", style: "margin-left:6px" }, "заблокирован") : null),
+        el("td", {}, whenOr(entry.createdAt)),
+        el("td", {}, whenOr(entry.seenAt)),
+        el("td", {}, [entry.google ? "Google" : "пароль", entry.verified ? "" : " · почта не подтверждена"].join("")),
+        el("td", {}, `${entry.lists} · ${entry.devices}`),
+        el("td", {}, entry.banned
+          ? el("button", { class: "btn", disabled: state.busy, onclick: () => userAction("unban", entry) }, "Разблокировать")
+          : sureButton("Заблокировать", "ban", { authorId: entry.id }))))) : el("p", { class: "empty" }, "Никого не найдено."));
+}
+
+function pushView() {
+  const p = state.push;
+  const test = state.pushTest;
+  return el("section", { class: "detail wide" },
+    el("h1", {}, "Уведомления"),
+    p ? el("p", {}, el("span", { class: `state ${p.enabled ? "on" : "off"}` }, p.enabled ? `Отправка включена · Firebase ${p.project}` : "Отправка выключена")) : null,
+    p && !p.enabled ? el("p", { class: "quote" }, "На Vercel не задан ключ сервисного аккаунта Firebase (переменная FIREBASE_SERVICE_ACCOUNT). Без него сервер не отправляет push-уведомления: ни «вас просят сходить в магазин», ни «покупки сделаны». Ключ берётся в Firebase → Настройки проекта → Сервисные аккаунты → «Создать закрытый ключ»; его JSON целиком вставляется в переменную на Vercel, затем нужен Redeploy.") : null,
+    el("h2", {}, "Проверка"),
+    el("p", { class: "meta" }, "Отправит тестовое уведомление на телефоны вашего аккаунта. Телефон появляется здесь, когда вы входите в приложение из Google Play или APK и разрешаете уведомления."),
+    el("button", { class: "btn green", disabled: state.busy || (p && !p.enabled), onclick: testPush }, "Отправить тест себе"),
+    test ? (test.results.length
+      ? el("table", { style: "margin-top:12px" }, el("tr", {}, el("th", {}, "Телефон"), el("th", {}, "Язык"), el("th", {}, "Результат")),
+          test.results.map((result) => el("tr", {}, el("td", {}, result.token), el("td", {}, LANGS[result.lang] || result.lang || "—"),
+            el("td", {}, result.ok ? el("span", { class: "ok" }, "отправлено — проверьте телефон") : el("span", { class: "bad" }, `ошибка ${result.status ?? ""}: ${result.error || ""}`)))))
+      : el("p", { class: "quote", style: "margin-top:12px" }, test.enabled ? "У вашего аккаунта нет зарегистрированных телефонов. Войдите в этот аккаунт в приложении на телефоне и разрешите уведомления." : "Отправка выключена на сервере.")) : null,
+    el("h2", {}, `Телефоны (${p ? p.devices.length : 0})`),
+    p && p.devices.length ? el("table", {},
+      el("tr", {}, el("th", {}, "Аккаунт"), el("th", {}, "Язык"), el("th", {}, "Последний раз"), el("th", {}, "Токен")),
+      p.devices.map((device) => el("tr", {}, el("td", {}, device.email || "аккаунт удалён", device.mine ? " (вы)" : ""), el("td", {}, LANGS[device.lang] || device.lang || "—"), el("td", {}, whenOr(device.updatedAt)), el("td", {}, device.token)))) : el("p", { class: "empty" }, "Ни один телефон не зарегистрирован."));
+}
+
 function navigation() {
   const tab = (view, label, count) => el("button", { class: state.view === view ? "on" : "", onclick: () => { state.view = view; state.selected = null; void load(); } }, label, count ? el("span", { class: "count" }, count) : null);
   return el("nav", {},
+    tab("overview", "Обзор"),
     tab("queue", "Жалобы", state.items.length),
     tab("posts", "Публикации"),
+    tab("users", "Пользователи"),
+    tab("push", "Уведомления"),
     tab("log", "Журнал"),
     el("p", { class: "hint" }, "Три жалобы от разных людей скрывают рецепт или комментарий, пока вы не решите. «Вернуть» снимает жалобы, «Удалить» убирает навсегда, блокировка скрывает всё, что написал автор."));
 }
@@ -264,12 +373,14 @@ function logView() {
       el("tr", {}, el("th", {}, "Когда"), el("th", {}, "Кто"), el("th", {}, "Что сделал"), el("th", {}, "С чем")),
       state.log.map((entry) => el("tr", {},
         el("td", {}, when(entry.at)), el("td", {}, entry.admin), el("td", {}, ACTIONS[entry.action] || entry.action),
-        el("td", {}, entry.target.kind ? `${entry.target.kind === "post" ? "рецепт" : "комментарий"} «${entry.target.name || ""}»` : `автора ${entry.target.email || ""}`)))) : el("p", { class: "empty" }, "Пока пусто."));
+        el("td", {}, entry.action === "push-test" ? `доставлено ${entry.target.sent} из ${entry.target.devices}` : entry.target.kind ? `${entry.target.kind === "post" ? "рецепт" : "комментарий"} «${entry.target.name || ""}»` : `автора ${entry.target.email || ""}`)))) : el("p", { class: "empty" }, "Пока пусто."));
 }
 
 function render() {
   const app = document.getElementById("app");
   if (state.view === "log") return app.replaceChildren(el("div", { class: "layout" }, navigation(), logView()));
+  const single = { overview: overviewView, users: usersView, push: pushView }[state.view];
+  if (single) return app.replaceChildren(el("div", { class: "layout" }, navigation(), state.error ? el("section", { class: "detail wide" }, el("p", { class: "error" }, state.error)) : single()));
   const entries = state.view === "queue" ? state.items : state.posts;
   const tools = state.view === "posts" ? el("div", { class: "tools" },
     el("input", { type: "search", placeholder: "Название или ингредиент", value: state.query, oninput: (event) => { state.query = event.target.value; }, onkeydown: (event) => { if (event.key === "Enter") void load(); } }),

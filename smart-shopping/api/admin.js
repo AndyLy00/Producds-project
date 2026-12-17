@@ -9,8 +9,18 @@
 //   ban        { authorId }              -> { ok }      the author's posts and comments disappear; they cannot take part
 //   unban      { authorId }              -> { ok }
 //   log                                  -> { entries }
+//   stats                                -> { users, verified, new7, active7, active30, lists, families, posts, devices, push }
+//   push                                 -> { enabled, project, devices }   phones registered for push
+//   push-test                            -> { enabled, results }   a test notification to the admin's own phones
+//   users      { query? }                -> { users }   accounts whose email contains the query
 import { HttpError, authenticate, database, json, preflight, readJson, route } from "./_lib.js";
 import { authorName, recount, searchFilter } from "./_feed.js";
+import { pushEnabled, pushProject, pushToDevices, tokenTail } from "./_push.js";
+
+const DAY = 86_400_000;
+const daysAgo = (days) => new Date(Date.now() - days * DAY);
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const time = (date) => (date instanceof Date ? date.getTime() : null);
 
 export function adminEmails() {
   return (process.env.ADMIN_EMAILS ?? "").split(",").map((email) => email.trim().toLowerCase()).filter(Boolean);
@@ -138,6 +148,66 @@ const actions = {
     await recountCommented(db, author._id);
     await log(db, user, "unban", { authorId: author._id, email: author.email });
     return json(200, { ok: true });
+  },
+
+  async stats(request, body, user, db) {
+    const users = db.collection("users");
+    const [all, verified, new7, active7, active30, lists, families, posts, devices] = await Promise.all([
+      users.countDocuments({}),
+      users.countDocuments({ emailVerified: true }),
+      users.countDocuments({ createdAt: { $gte: daysAgo(7) } }),
+      users.countDocuments({ seenAt: { $gte: daysAgo(7) } }),
+      users.countDocuments({ seenAt: { $gte: daysAgo(30) } }),
+      db.collection("lists").countDocuments({ "data.deleted": { $ne: true } }),
+      db.collection("families").countDocuments({}),
+      db.collection("posts").countDocuments({ status: "visible" }),
+      db.collection("devices").countDocuments({}),
+    ]);
+    return json(200, { users: all, verified, new7, active7, active30, lists, families, posts, devices, push: pushEnabled() });
+  },
+
+  async push(request, body, user, db) {
+    const devices = await db.collection("devices").find({}).sort({ updatedAt: -1 }).limit(100).toArray();
+    const owners = await db.collection("users").find({ _id: { $in: [...new Set(devices.map((device) => device.userId))] } }, { projection: { email: 1 } }).toArray();
+    const emails = new Map(owners.map((owner) => [owner._id, owner.email]));
+    return json(200, {
+      enabled: pushEnabled(),
+      project: pushProject(),
+      devices: devices.map((device) => ({ email: emails.get(device.userId) ?? null, lang: device.lang ?? null, updatedAt: time(device.updatedAt), token: tokenTail(device._id), mine: device.userId === user._id })),
+    });
+  },
+
+  async "push-test"(request, body, user, db) {
+    if (!pushEnabled()) return json(200, { enabled: false, results: [] });
+    const devices = await db.collection("devices").find({ userId: user._id }).toArray();
+    const results = await pushToDevices(db, devices, { title: "Проверка уведомлений", body: "Если вы это видите, уведомления «Корзины» работают", data: { kind: "test" } });
+    const langs = new Map(devices.map((device) => [tokenTail(device._id), device.lang ?? null]));
+    await log(db, user, "push-test", { sent: results.filter((result) => result.ok).length, devices: results.length });
+    return json(200, { enabled: true, results: results.map((result) => ({ ...result, lang: langs.get(result.token) ?? null })) });
+  },
+
+  async users(request, body, user, db) {
+    const query = typeof body.query === "string" ? body.query.trim().toLowerCase().slice(0, 100) : "";
+    const found = await db.collection("users")
+      .find(query ? { email: { $regex: escapeRegex(query) } } : {}, { projection: { email: 1, createdAt: 1, seenAt: 1, emailVerified: 1, googleId: 1, banned: 1 } })
+      .sort({ createdAt: -1 })
+      .limit(50)
+      .toArray();
+    const ids = found.map((entry) => entry._id);
+    const count = async (collection, field) => new Map((await db.collection(collection).aggregate([
+      { $match: { [field]: { $in: ids } } },
+      { $unwind: `$${field}` },
+      { $match: { [field]: { $in: ids } } },
+      { $group: { _id: `$${field}`, n: { $sum: 1 } } },
+    ]).toArray()).map((entry) => [entry._id, entry.n]));
+    const [lists, devices] = await Promise.all([count("lists", "members"), count("devices", "userId")]);
+    return json(200, {
+      users: found.map((entry) => ({
+        id: entry._id, email: entry.email, createdAt: time(entry.createdAt), seenAt: time(entry.seenAt),
+        verified: entry.emailVerified === true, google: Boolean(entry.googleId), banned: entry.banned === true,
+        lists: lists.get(entry._id) ?? 0, devices: devices.get(entry._id) ?? 0,
+      })),
+    });
   },
 
   async log(request, body, user, db) {

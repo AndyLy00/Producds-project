@@ -180,6 +180,20 @@ export function issueToken(user) {
 }
 
 // The signed-in user, or 401.
+// When the account last used the app (the admin page's "active" counts), written at most once an
+// hour so the app's sync every few seconds does not turn into a write every few seconds. A failed
+// write never fails the request.
+const SEEN_EVERY_MS = 60 * 60_000;
+async function markSeen(user) {
+  const now = new Date();
+  if (user.seenAt && now - user.seenAt < SEEN_EVERY_MS) return;
+  try {
+    await (await database()).collection("users").updateOne({ _id: user._id }, { $set: { seenAt: now } });
+  } catch (error) {
+    console.warn("Could not note the account's last visit", error);
+  }
+}
+
 export async function authenticate(request) {
   const token = /^Bearer (.+)$/.exec(request.headers.get("authorization") ?? "")?.[1] ?? "";
   const [payload, signature] = token.split(".");
@@ -192,7 +206,10 @@ export async function authenticate(request) {
     }
     if (claims && typeof claims.sub === "string" && claims.exp > Date.now() / 1000) {
       const user = await (await database()).collection("users").findOne({ _id: claims.sub });
-      if (user && (user.tokenVersion ?? 0) === claims.tv) return user;
+      if (user && (user.tokenVersion ?? 0) === claims.tv) {
+        await markSeen(user);
+        return user;
+      }
     }
   }
   throw new HttpError(401, "Войдите в аккаунт заново.");

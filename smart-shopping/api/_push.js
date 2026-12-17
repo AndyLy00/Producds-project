@@ -52,37 +52,64 @@ async function token(account) {
   return accessToken.value;
 }
 
+export const pushProject = () => serviceAccount()?.project_id ?? null;
+
+// The end of a token, enough to tell phones apart on the admin page without showing the token.
+export const tokenTail = (token) => `…${token.slice(-6)}`;
+
+// Sends one notification to each of `devices` ({ _id: token, lang }) and returns, per device,
+// whether Firebase took it and its error if not. A token Firebase no longer knows is forgotten.
+// Never throws.
+export async function pushToDevices(db, devices, { title, body, params = {}, data = {} }) {
+  const account = serviceAccount();
+  if (!account || !devices.length) return [];
+  let bearer;
+  try {
+    bearer = await token(account);
+  } catch (error) {
+    return devices.map((device) => ({ token: tokenTail(device._id), ok: false, status: null, error: String(error.message ?? error) }));
+  }
+  const url = `https://fcm.googleapis.com/v1/projects/${account.project_id}/messages:send`;
+  return Promise.all(devices.map(async (device) => {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${bearer}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: {
+          token: device._id,
+          notification: { title: tr(device.lang, title, params), body: tr(device.lang, body, params) },
+          data: Object.fromEntries(Object.entries(data).map(([key, value]) => [key, String(value)])),
+          android: { priority: "high", notification: { channel_id: "family", icon: "ic_stat_basket", color: "#2f603c" } },
+        },
+      }),
+    }).catch((error) => ({ ok: false, status: null, text: async () => String(error.message ?? error) }));
+    const text = response.ok ? "" : await response.text().catch(() => "");
+    // 404 UNREGISTERED / 400 INVALID_ARGUMENT for a token: the app was removed or the token is stale.
+    if (response.status === 404 || (response.status === 400 && /registration token/i.test(text))) {
+      await db.collection("devices").deleteOne({ _id: device._id }).catch(() => undefined);
+    }
+    let error = null;
+    if (!response.ok) {
+      try {
+        const parsed = JSON.parse(text).error;
+        error = [parsed.status, parsed.message].filter(Boolean).join(": ");
+      } catch {
+        error = text.slice(0, 300) || "no answer";
+      }
+    }
+    return { token: tokenTail(device._id), ok: response.ok === true, status: response.status ?? null, error };
+  }));
+}
+
 // Sends `title` and `body` (Russian texts, translated to each device's language, see
 // api/_i18n.js) to every device of the given accounts. Never throws: a notification that does
 // not go out must not break the request that caused it.
-export async function sendPush(db, userIds, { title, body, params = {}, data = {} }) {
-  const account = serviceAccount();
-  if (!account || !userIds.length) return 0;
+export async function sendPush(db, userIds, message) {
+  if (!serviceAccount() || !userIds.length) return 0;
   try {
     const devices = await db.collection("devices").find({ userId: { $in: userIds } }).toArray();
-    if (!devices.length) return 0;
-    const bearer = await token(account);
-    const url = `https://fcm.googleapis.com/v1/projects/${account.project_id}/messages:send`;
-    const results = await Promise.all(devices.map(async (device) => {
-      const response = await fetch(url, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${bearer}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: {
-            token: device._id,
-            notification: { title: tr(device.lang, title, params), body: tr(device.lang, body, params) },
-            data: Object.fromEntries(Object.entries(data).map(([key, value]) => [key, String(value)])),
-            android: { priority: "high", notification: { channel_id: "family", icon: "ic_stat_basket", color: "#2f603c" } },
-          },
-        }),
-      }).catch(() => null);
-      // 404 UNREGISTERED / 400 INVALID_ARGUMENT for a token: the app was removed or the token is stale.
-      if (response && (response.status === 404 || (response.status === 400 && /registration token/i.test(await response.text())))) {
-        await db.collection("devices").deleteOne({ _id: device._id });
-      }
-      return response?.ok ? 1 : 0;
-    }));
-    return results.reduce((sum, sent) => sum + sent, 0);
+    const results = await pushToDevices(db, devices, message);
+    return results.filter((result) => result.ok).length;
   } catch (error) {
     console.warn("Push notifications failed", error);
     return 0;
